@@ -1,0 +1,73 @@
+{
+  "C01_stationary_dudley_fernique": {
+    "C_DF_hi": "21.536536940107787",
+    "C_DF_lo": "21.536536940107787",
+    "C_DF_rational_ub": "21536537/1000000",
+    "C_fern_hi": "0.178498104818326332",
+    "C_fern_lo": "0.178498104818326332",
+    "C_up_hi": "3.84423102815911682",
+    "C_up_lo": "3.84423102815911682",
+    "inv_C_fern_hi": "5.60230037746221707",
+    "pass": true,
+    "rho0": "29792656/1000000"
+  },
+  "C02_symmetric_tail_to_mgf": {
+    "c_tail_sym_1d_hi": "2.22660546078706545",
+    "c_tail_sym_1d_lo": "2.22660546078706545",
+    "c_tail_sym_inf_hi": "39.6312913848096846",
+    "c_tail_sym_rational_ub": "39631292/1000000",
+    "mills_single_crossing_lo": "1.08336371959850513",
+    "one_plus_ln2_sq_lo": "2.86674737503809204",
+    "pass": true,
+    "sigma_sym_hi": "1.84018867541344538",
+    "sigma_sym_lo": "1.84018867541344538",
+    "sigma_sym_sq_hi": "3.38629436111989062",
+    "sigma_sym_sq_lo": "3.38629436111989062",
+    "sigma_sym_times_sqrt_pi_2_lo": "2.3063344822235554"
+  },
+  "C03_general_tail_to_mgf": {
+    "S_large_ub_hi": "3.47293775868988378",
+    "S_small_ub_hi": "3.43236937517362878",
+    "c_tail_inf_hi": "40.4238790425852494",
+    "c_tail_rational_ub": "40423875/1000000",
+    "leaves_region2": 47,
+    "pass": true,
+    "r_star_hi": "1.80333838968402637",
+    "r_star_lo": "1.80333838968402637",
+    "sigma_hi": "1.87699067658845871",
+    "sigma_lo": "1.87699043526304378",
+    "sigma_sq_hi": "3.523094",
+    "sigma_sq_lo": "3.52309309406895053",
+    "t0_hi": "1.17741002251547469",
+    "t0_lo": "1.17741002251547469"
+  },
+  "C04_separation_d2_triangle": {
+    "EG_tri_hi": "1.03648244841400644",
+    "R3": "135955/100000",
+    "c_mgf_d2_lb_lo": "1.3116961141795904",
+    "c_mgf_d2_rational_lb": "131169/100000",
+    "leaves_middle": 15434,
+    "pass": true,
+    "small_margin_lo": "0.0219119323556739087",
+    "sqrt_pi_2_hi": "1.25331413731550025"
+  },
+  "C05_separation_d3_d4_cross_polytopes": {
+    "d3_EG_exact_hi": "1.32638675527860946",
+    "d3_EG_exact_lo": "1.32638675527860946",
+    "d3_EG_ub_hi": "1.32838675534014344",
+    "d3_c_sym_exact_lo": "1.30584145286120376",
+    "d3_c_sym_lb_lo": "1.30387539668398202",
+    "d4_EG_ub_hi": "1.46672798154212776",
+    "d4_R4": "194555/100000",
+    "d4_c_sym_lb_lo": "1.32645591035526269",
+    "d4_leaves_middle": 8572,
+    "d4_small_margin_lo": "0.0204269564238167314",
+    "pass": true
+  },
+  "all_certificates_pass": true,
+  "ast_audit": [
+    0,
+    0,
+    0
+  ]
+}

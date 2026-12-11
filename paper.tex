@@ -1,0 +1,890 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!60!black,
+  pdftitle={Explicit Universal Constants, Tensor-Power Stationary Chaining, Exact Tail-to-MGF Equivalence, and Strict Dimensional Separation for van Handel's Sub-Gaussian Convex-Order Comparison Theorem},
+  pdfauthor={Lluis Eriksson and Antigravity (Yang-Mills Mass Gap Gen 3)}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\cx}{\preceq_{\mathrm{cx}}}
+\newcommand{\st}{\preceq_{\mathrm{st}}}
+\newcommand{\CDF}{C_{\mathrm{DF}}^\star}
+\newcommand{\CFern}{C_{\mathrm{Fern}}^\star}
+\newcommand{\sigsym}{\sigma_{\mathrm{sym}}^\star}
+\newcommand{\siggen}{\sigma_{\mathrm{tail}\to\mathrm{mgf}}^\star}
+
+\title{\textbf{Explicit Universal Constants, Tensor-Power Stationary Chaining,\\
+Exact Tail-to-MGF Equivalence, and Strict Dimensional Separation\\
+for van Handel's Sub-Gaussian Convex-Order Comparison Theorem}}
+
+\author{Llu\'is Eriksson\thanks{Independent researcher. Companion AST-audited zero-float certifier and standalone Lean~4.36.0 formalization archived at \url{https://github.com/lluiseriksson/subgaussian-convex-order-constants}. AI-assisted preparation and verification are disclosed in Section~\ref{sec:verify}.}}
+
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Van Handel's sub-Gaussian convex-order comparison theorem (\texttt{arXiv:2512.18588}) establishes that every centered $1$-sub-Gaussian random vector $X$ in $\R^d$ is dominated in convex order by a universal, dimension-free multiple of a standard Gaussian vector $G \sim \mathcal{N}(0, I_d)$: $\E[f(X)] \le \E[f(c G)]$ for all convex $f : \R^d \to \R$. While the sharp one-dimensional constants were recently determined---$c_{\mathrm{tail}}(1) = c_0 \approx 2.30952$ under tail sub-Gaussianity (Davis--Power, 2026) and $c_{\mathrm{mgf}}(1) = \sqrt{\pi/2} \approx 1.25331$ under MGF sub-Gaussianity (Zhang, 2026)---higher dimensions ($d \ge 2$) have remained completely open quantitatively, with no explicit universal numerical upper bound and no proof of whether the one-dimensional constants persist in $\R^d$.
+
+We resolve both questions via four self-contained theorems proved from classical first principles (Birkhoff's theorem, Slepian's lemma, and Borell--TIS concentration). First, introducing a \emph{tensor-power stationary chaining} method on $(T^P, d_P)$ as $P \to \infty$, we simultaneously eliminate the metric factor-of-$2$ covering loss via Lov\'asz--Stein random covering ($C_{\mathrm{up}} = e\sqrt{2} \approx 3.84423$) and all finite-cardinality Slepian and Borell--TIS penalties in Fernique's stationary Gaussian lower bound ($C_{\mathrm{Fern}}^\star = \sup_{\rho > 1+\sqrt{2}} (1 - \sqrt{\sqrt{2}/(\rho-1)})^2 / \ln\rho \approx 0.178498$, giving $1/C_{\mathrm{Fern}}^\star < 5.6024$). This yields the explicit universal stationary comparison ratio
+\[
+\CDF \;=\; \frac{e\sqrt{2}}{\CFern} \;=\; 21.53653694\dots \;<\; 21.54.
+\]
+Second, combining this with a self-contained Birkhoff--Wasserstein stationary lifting---using the fact that MGF sub-Gaussianity tensorizes with exact constant $1$---yields an explicit dimension-free universal constant for van Handel's theorem in all dimensions $d \ge 1$:
+\[
+c_{\mathrm{mgf}}^\infty \;:=\; \sup_{d \ge 1} c_{\mathrm{mgf}}(d) \;\le\; \CDF \;<\; 21.54,
+\]
+together with the explicit Strassen martingale coupling $X = \CDF\,\E[G \mid X]$.
+
+Third, we determine the \emph{exact sharp} constants converting $1$-tail-sub-Gaussianity ($\PP(|X|>t) \le \min(1, 2e^{-t^2/2})$, $\E[X]=0$) into MGF sub-Gaussianity ($\E[e^{\lambda X}] \le e^{\sigma^2 \lambda^2/2}$ $\forall \lambda \in \R$): for symmetric laws, a three-line moment identity $\E[X_{\mathrm{sym}}^{2k}] = 2^k k!\,e_k(\ln 2)$ proves the exact sharp constant $\sigsym = \sqrt{2 + 2\ln 2} \approx 1.840189$; for general centered laws, a Lagrange-multiplier rearrangement proves that a single $\lambda$-independent bang-bang extremal $X^\star$ (threshold $r_\star \approx 1.803338$) uniquely maximizes $\E[e^{\lambda X}]$ simultaneously for every $\lambda > 0$, yielding the exact sharp constant $\siggen \in [1.8769904, 1.8769907]$ (improving by $18.73\%$ on the naive MGF proxy $\sigma \le c_0 \approx 2.30952$ implied by $X \cx c_0 G$, while $\siggen\sqrt{\pi/2} \approx 2.352 > c_0$). This produces explicit dimension-free tail-sub-Gaussian convex-order constants $c_{\mathrm{tail}}^{\mathrm{sym},\infty} < 39.64$ and $c_{\mathrm{tail}}^\infty < 40.43$. In addition, a five-line single-crossing proof determines the exact sharp one-dimensional symmetric tail constant $c_{\mathrm{tail}}^{\mathrm{sym}}(1) = \sqrt{\pi\ln 2} + 2\pi(1 - \Phi(\sqrt{2\ln 2})) \approx 2.226605 < \sigsym\sqrt{\pi/2} < c_0$, proving strict non-factorization through MGF sub-Gaussianity.
+
+Fourth, we prove \emph{strict multidimensional separation}, refuting the possibility that $c_{\mathrm{mgf}}(d)$ equals $\sqrt{\pi/2}$ for $d \ge 2$ (using canonical monotonicity $c_{\mathrm{mgf}}(d) \le c_{\mathrm{mgf}}(d+1)$): via an exact term-by-term factorial proof for the symmetric octahedron $X = \pm\sqrt{3}\,e_I$ in $\R^3$ together with the closed-form identity $\E[\|G\|_{\infty,3}] = \frac{12}{\pi^{3/2}}\arctan(1/\sqrt{2})$, we obtain a completely computer-free proof that $c_{\mathrm{mgf}}^{\mathrm{sym}}(d) \ge \frac{\sqrt{3}\,\pi^{3/2}}{12\arctan(1/\sqrt{2})} \approx 1.305841 > \sqrt{\pi/2}$ for all $d \ge 3$ ($+4.19\%$); via a Newton-identities positivity theorem for the regular triangle in $\R^2$, we certify $c_{\mathrm{mgf}}(d) \ge c_{\mathrm{mgf}}(2) \ge 1.311696 > \sqrt{\pi/2}$ for all $d \ge 2$ ($+4.66\%$); and for the symmetric $4$D cross-polytope, $c_{\mathrm{mgf}}^{\mathrm{sym}}(d) \ge c_{\mathrm{mgf}}^{\mathrm{sym}}(4) \ge 1.326455$ for all $d \ge 4$ ($+5.84\%$ certified). Every numerical enclosure is certified by an AST-audited zero-float $35$-digit interval verifier (\texttt{C01--C05}) and $8/8$ adversarial \texttt{pytest} checks, and the inductive algebraic engines and rational headline bounds are formalized in $45/45$ standalone \texttt{Init}-only Lean~4.36.0 theorems.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Let $G \sim \mathcal{N}(0, I_d)$ denote a standard Gaussian random vector in $\R^d$. For two integrable random vectors $X, Y$ in $\R^d$, we say that $X$ is dominated by $Y$ in the \emph{convex order}, written $X \cx Y$, if
+\begin{equation}
+\label{eq:cx-def}
+\E[f(X)] \;\le\; \E[f(Y)]
+\end{equation}
+for every convex function $f : \R^d \to \R$ for which $\E[f(Y)] < \infty$ (since every convex function is bounded below by an affine function, $\E[f(X)] \in (-\infty, \infty]$ is always well defined). By Strassen's theorem~\cite{Strassen1965}, $X \cx Y$ holds if and only if $X$ and $Y$ can be realized on a common probability space as a two-step martingale $X = \E[Y \mid X]$.
+
+Two standard notions of $1$-sub-Gaussianity appear throughout high-dimensional probability:
+\begin{enumerate}
+\item \textbf{MGF sub-Gaussianity:} $X \in \R^d$ is \emph{$1$-MGF-sub-Gaussian} if
+\begin{equation}
+\label{eq:mgf-subg}
+\E\bigl[e^{\langle a, X\rangle}\bigr] \;\le\; \E\bigl[e^{\langle a, G\rangle}\bigr] \;=\; e^{\|a\|_2^2 / 2}
+\qquad \text{for all } a \in \R^d.
+\end{equation}
+Differentiating at $a = 0$ automatically forces $\E[X] = 0$ and $\Cov(X) \preceq I_d$.
+\item \textbf{Tail sub-Gaussianity:} $X \in \R^d$ is \emph{$1$-tail-sub-Gaussian} if $\E[X] = 0$ and
+\begin{equation}
+\label{eq:tail-subg}
+\PP\bigl(|\langle v, X\rangle| > t\bigr) \;\le\; s_G(t) \;:=\; \min\bigl\{1,\, 2 e^{-t^2/2}\bigr\}
+\qquad \text{for all } v \in S^{d-1} \text{ and } t \ge 0.
+\end{equation}
+\end{enumerate}
+
+For $1$-homogeneous convex functions $f(x) = \sup_{t \in T} \langle t, x\rangle$ (seminorms), Talagrand's majorizing measure theorem~\cite{Talagrand1987,Talagrand2014} established that $\E[f(X)] \le c\,\E[f(G)]$ for a universal constant $c > 0$. In a recent breakthrough, van Handel~\cite{vanHandel2025} observed that a stationary lifting principle of Liu~\cite{Liu2025} combined with Fernique's theorem for stationary Gaussian processes~\cite{Fernique1975} upgrades Talagrand's comparison from seminorms to \emph{arbitrary} convex functions---establishing $X \cx c G$ for a universal dimension-free constant $c < \infty$ (see also the short tensor-power proof by Song and Talagrand~\cite{SongTalagrand2026}, and the key role of this theorem in the resolution of Talagrand's convexity conjecture~\cite{HST2026}).
+
+Define the optimal $d$-dimensional and dimension-free convex-order comparison constants:
+\begin{align}
+c_{\mathrm{mgf}}(d) &\;:=\; \inf\bigl\{c > 0 : X \cx c G \text{ for all } 1\text{-MGF-sub-Gaussian } X \in \R^d\bigr\}, &
+c_{\mathrm{mgf}}^\infty &\;:=\; \sup_{d \ge 1} c_{\mathrm{mgf}}(d), \\
+c_{\mathrm{tail}}(d) &\;:=\; \inf\bigl\{c > 0 : X \cx c G \text{ for all } 1\text{-tail-sub-Gaussian } X \in \R^d\bigr\}, &
+c_{\mathrm{tail}}^\infty &\;:=\; \sup_{d \ge 1} c_{\mathrm{tail}}(d),
+\end{align}
+and let $c_{\mathrm{mgf}}^{\mathrm{sym}}(d)$, $c_{\mathrm{tail}}^{\mathrm{sym}}(d)$, $c_{\mathrm{mgf}}^{\mathrm{sym},\infty}$, $c_{\mathrm{tail}}^{\mathrm{sym},\infty}$ denote the corresponding suprema restricted to centrally symmetric laws ($X \stackrel{d}{=} -X$).
+
+In dimension $d = 1$, where convex order reduces to one-dimensional stop-loss transforms $u \mapsto \E[(X - u)_+]$, the sharp constants were determined in 2026:
+\begin{itemize}
+\item Davis and Power~\cite{DavisPower2026} solved the tail problem in $d = 1$, proving $c_{\mathrm{tail}}(1) = c_0 \approx 2.309515$ ($c_0^2 \approx 5.33386$, corresponding to constant $C_{48}$ in~\cite{OptProblems}).
+\item Zhang~\cite{Zhang2026} solved the MGF problem in $d = 1$, proving $c_{\mathrm{mgf}}(1) = \sqrt{\pi/2} \approx 1.253314$ (attained by Rademacher $X \sim \mathrm{Unif}\{\pm 1\}$ and $f(x) = |x|$).
+\end{itemize}
+By contrast, for $d \ge 2$ the literature provides only the qualitative finiteness $c_{\mathrm{mgf}}^\infty, c_{\mathrm{tail}}^\infty < \infty$~\cite{vanHandel2025,SongTalagrand2026,DavisPower2026}: no explicit universal upper bound has been recorded in any dimension $d \ge 2$, and it has remained open whether $c_{\mathrm{mgf}}(d)$ strictly exceeds its one-dimensional value $\sqrt{\pi/2}$ once $d \ge 2$.
+
+\subsection{Statement of Main Theorems}
+
+Our first theorem establishes a self-contained, sharp explicit comparison between stationary $1$-MGF-sub-Gaussian processes and stationary Gaussian processes by passing to $P$-fold tensor powers $(T^P, d_P)$ as $P \to \infty$.
+
+\begin{theorem}[Tensor-Power Stationary Dudley--Fernique Comparison]
+\label{thm:stationary}
+Let $T$ be a finite set, let $(G_t)_{t \in T}$ be a centered stationary Gaussian process (meaning a group $\Gamma$ acts transitively on $T$ preserving the law of $(G_t)_{t \in T}$) with canonical metric $d(s, t) := \|G_s - G_t\|_{L^2}$, and let $(X_t)_{t \in T}$ be a centered process satisfying
+\begin{equation}
+\label{eq:proc-mgf}
+\E\bigl[e^{\lambda(X_s - X_t)}\bigr] \;\le\; e^{\lambda^2 d(s, t)^2 / 2}
+\qquad \text{for all } s, t \in T \text{ and } \lambda \in \R.
+\end{equation}
+For each integer $P \ge 1$, equip $T^P$ with the $\ell_2$-averaged metric $d_P(x, y) := \bigl(\frac{1}{P}\sum_{i=1}^P d(x_i, y_i)^2\bigr)^{1/2}$ and normalized uniform ball-volume function $v_P(r) := |T|^{-P} |\{y \in T^P : d_P(x_0, y) \le r\}|$ (independent of $x_0 \in T^P$), and put $g_P(r) := \frac{1}{P}\ln\bigl(1/v_P(r)\bigr)$. Then:
+\begin{enumerate}
+\item[(a)] \textbf{(Tensor-Power Random-Covering Upper Bound)}
+\begin{equation}
+\label{eq:tp-upper}
+\E\sup_{t \in T} X_t \;\le\; e\sqrt{2}\,\liminf_{P \to \infty} \int_0^{\diam(T)} \sqrt{g_P(r)}\,\dd r.
+\end{equation}
+\item[(b)] \textbf{(Tensor-Power Slepian--Borell--TIS Lower Bound)}
+\begin{equation}
+\label{eq:tp-lower}
+\E\sup_{t \in T} G_t \;\ge\; \CFern\,\limsup_{P \to \infty} \int_0^{\diam(T)} \sqrt{g_P(r)}\,\dd r,
+\end{equation}
+where
+\begin{equation}
+\label{eq:cfern-def}
+\CFern \;:=\; \sup_{\rho > 1 + \sqrt{2}} \frac{\Bigl(1 - \sqrt{\frac{\sqrt{2}}{\rho - 1}}\Bigr)^2}{\ln \rho}
+\;=\; 0.1784981048\dots,
+\qquad \frac{1}{\CFern} \;\le\; 5.6023004 \;<\; 5.61,
+\end{equation}
+attained uniquely at $\rho^\star \approx 29.792656$.
+\item[(c)] \textbf{(Universal Stationary Comparison Constant)}
+\begin{equation}
+\label{eq:cdf-bound}
+\E\sup_{t \in T} X_t \;\le\; \CDF\,\E\sup_{t \in T} G_t,
+\qquad \CDF \;:=\; \frac{e\sqrt{2}}{\CFern} \;=\; 21.53653694\dots \;<\; 21.54.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:stationary} with a self-contained Birkhoff-polytope stationary lifting (Section~\ref{sec:lifting}) yields the first explicit dimension-free constant for van Handel's comparison theorem.
+
+\begin{theorem}[Explicit Universal Constant for van Handel's Comparison Theorem]
+\label{thm:vanhandel}
+Let $\CDF = e\sqrt{2}/\CFern \le 21.536537 < 21.54$.
+\begin{enumerate}
+\item[(a)] For every finite index set $T$, every centered Gaussian process $(G_t)_{t \in T}$ with metric $d(s, t) = \|G_s - G_t\|_{L^2}$, every centered process $(X_t)_{t \in T}$ obeying~\eqref{eq:proc-mgf}, and every shift vector $(m_t)_{t \in T} \in \R^T$,
+\begin{equation}
+\label{eq:shifted-proc}
+\E\Bigl[\sup_{t \in T} (X_t + m_t)\Bigr] \;\le\; \E\Bigl[\sup_{t \in T} (\CDF G_t + m_t)\Bigr].
+\end{equation}
+\item[(b)] For every dimension $d \ge 1$ and every $1$-MGF-sub-Gaussian random vector $X$ in $\R^d$,
+\begin{equation}
+\label{eq:cmgf-ub}
+X \;\cx\; \CDF\, G, \qquad \text{hence } c_{\mathrm{mgf}}^\infty \;\le\; \CDF \;\le\; 21.536537 \;<\; 21.54.
+\end{equation}
+Equivalently, by Strassen's theorem, there exists a coupling of $X$ and $G \sim \mathcal{N}(0, I_d)$ on a common probability space such that $X = \CDF\,\E[G \mid X]$.
+\end{enumerate}
+\end{theorem}
+
+To transfer Theorem~\ref{thm:vanhandel} cleanly to $1$-tail-sub-Gaussian random vectors with minimal loss, we determine the \emph{exact sharp} conversion constants between tail sub-Gaussianity~\eqref{eq:tail-subg} and MGF sub-Gaussianity~\eqref{eq:mgf-subg}.
+
+\begin{theorem}[Exact Sharp Tail-to-MGF Equivalence and Universal Tail Constant]
+\label{thm:tail-mgf}
+Let $t_0 := \sqrt{2\ln 2}$ and let $X_{\mathrm{sym}}$ be the symmetric random variable saturating~\eqref{eq:tail-subg}, i.e.\ $\PP(|X_{\mathrm{sym}}| > t) = s_G(t) = \min(1, 2e^{-t^2/2})$ for all $t \ge 0$.
+\begin{enumerate}
+\item[(a)] \textbf{(Exact Symmetric Sharp Constant)} For every symmetric $1$-tail-sub-Gaussian real random variable $X$ and every $\lambda \in \R$,
+\begin{equation}
+\label{eq:sym-mgf}
+\E\bigl[e^{\lambda X}\bigr] \;\le\; \E\bigl[\cosh(\lambda X_{\mathrm{sym}})\bigr] \;\le\; \exp\Bigl(\frac{(\sigsym)^2 \lambda^2}{2}\Bigr),
+\qquad \sigsym \;:=\; \sqrt{2 + 2\ln 2} \;\approx\; 1.840189,
+\end{equation}
+and the constant $\sigsym$ is sharp (attained as $\lambda \to 0$ by $X = X_{\mathrm{sym}}$).
+\item[(b)] \textbf{(Exact General Centered Sharp Constant)} Let $r_\star = 1.803338389684\dots > t_0$ be the unique root of
+\begin{equation}
+\label{eq:rstar-eq}
+2 r_\star e^{-r_\star^2/2} + 2\sqrt{2\pi}\bigl(1 - \Phi(r_\star)\bigr) \;=\; \frac{1}{2}\Bigl(t_0 + 2\sqrt{2\pi}\bigl(1 - \Phi(t_0)\bigr)\Bigr),
+\end{equation}
+and define the $\lambda$-independent bang-bang random variable $X^\star$ with $|X^\star| \stackrel{d}{=} |X_{\mathrm{sym}}|$ and $\mathrm{sgn}(X^\star) = +1$ on $\{|X^\star| > r_\star\}$, $\mathrm{sgn}(X^\star) = -1$ on $\{t_0 \le |X^\star| \le r_\star\}$. Then $X^\star$ is centered, $1$-tail-sub-Gaussian, and uniquely maximizes $\E[e^{\lambda X}]$ over all centered $1$-tail-sub-Gaussian random variables simultaneously for every $\lambda > 0$. Consequently, the sharp tail-to-MGF constant is
+\begin{equation}
+\label{eq:siggen-def}
+(\siggen)^2 \;:=\; \sup_{\lambda > 0} \frac{2}{\lambda^2}\ln \E\bigl[e^{\lambda X^\star}\bigr] \;\in\; [3.52309309,\; 3.52309400],
+\end{equation}
+giving $\siggen \in [1.87699043,\; 1.87699068]$ (improving by $18.73\%$ on the naive MGF proxy $\sigma \le c_0 \approx 2.309515$ implied by $X \cx c_0 G$, while $\siggen\sqrt{\pi/2} \approx 2.352 > c_0$).
+\item[(c)] \textbf{(Explicit Universal Tail-Sub-Gaussian Convex-Order Constants)} For all dimensions $d \ge 1$,
+\begin{align}
+c_{\mathrm{tail}}^{\mathrm{sym},\infty} &\;\le\; \sigsym\,\CDF \;\le\; 39.631292 \;<\; 39.64, \\
+c_{\mathrm{tail}}^\infty &\;\le\; \siggen\,\CDF \;\le\; 40.423880 \;<\; 40.43.
+\end{align}
+\item[(d)] \textbf{(Exact Sharp $1$D Symmetric Tail Constant and Non-Factorization)} In dimension $d = 1$, the sharp symmetric tail convex-order constant is given in exact closed form by
+\begin{equation}
+\label{eq:ctail-sym-1d}
+c_{\mathrm{tail}}^{\mathrm{sym}}(1)
+\;=\; \sqrt{\frac{\pi}{2}}\,\E\bigl[|X_{\mathrm{sym}}|\bigr]
+\;=\; \sqrt{\pi\ln 2} + 2\pi\bigl(1 - \Phi(\sqrt{2\ln 2})\bigr)
+\;=\; 2.22660546\dots,
+\end{equation}
+satisfying the strict non-factorization chain $c_{\mathrm{tail}}^{\mathrm{sym}}(1) < \sigsym c_{\mathrm{mgf}}(1) = \sqrt{\pi(1 + \ln 2)} \approx 2.306334 < c_{\mathrm{tail}}(1) \approx 2.309515$ ($3.59\%$ strictly below Davis--Power's $c_0$).
+\end{enumerate}
+\end{theorem}
+
+Finally, we show that Zhang's one-dimensional constant $\sqrt{\pi/2}$ does \emph{not} extend to any higher dimension $d \ge 2$, nor to centrally symmetric distributions in any dimension $d \ge 3$---including a completely computer-free closed-form proof in $d \ge 3$.
+
+\begin{theorem}[Strict Multidimensional Separation Above $\sqrt{\pi/2}$]
+\label{thm:separation}
+Let $c_{\mathrm{mgf}}(1) = \sqrt{\pi/2} = 1.253314137\dots$ denote the sharp one-dimensional MGF comparison constant~\cite{Zhang2026}. Both $d \mapsto c_{\mathrm{mgf}}(d)$ and $d \mapsto c_{\mathrm{mgf}}^{\mathrm{sym}}(d)$ are nondecreasing in $d \ge 1$ (Lemma~\ref{lem:monotone}), and:
+\begin{enumerate}
+\item[(a)] \textbf{(Dimension $d \ge 2$, Regular Equilateral Triangle)} Let $v_0, v_1, v_2 \in S^1$ be the vertices of a regular equilateral triangle and $R_3 := \frac{135955}{100000}$. Then $X = R_3 v_I$ ($I \sim \mathrm{Unif}\{0,1,2\}$) is $1$-MGF-sub-Gaussian in $\R^2$, and testing $f(x) = \max_{k=0,1,2}\langle v_k, x\rangle$ yields for all $d \ge 2$,
+\begin{equation}
+\label{eq:sep-d2}
+c_{\mathrm{mgf}}(d) \;\ge\; c_{\mathrm{mgf}}(2) \;\ge\; R_3 \sqrt{\frac{8\pi}{27}} \;>\; 1.311696 \;>\; \sqrt{\frac{\pi}{2}} \qquad (+4.66\%).
+\end{equation}
+\item[(b)] \textbf{(Dimension $d \ge 3$, Exact Computer-Free Symmetric Octahedron)} Let $X = \varepsilon \sqrt{3}\,e_I$ with independent $\varepsilon \sim \mathrm{Unif}\{\pm 1\}$ and $I \sim \mathrm{Unif}\{1,2,3\}$. Then $X$ is centrally symmetric and $1$-MGF-sub-Gaussian in $\R^3$ (by exact term-by-term Taylor domination $2^k k!\,3^{k-1} \le (2k)!$ for all $k \ge 1$). Moreover, $\E[\|G\|_{\infty,3}] = \frac{12}{\pi^{3/2}}\arctan(1/\sqrt{2})$ in exact closed form, whence testing $f(x) = \|x\|_\infty$ gives for all $d \ge 3$,
+\begin{equation}
+\label{eq:sep-d3}
+c_{\mathrm{mgf}}^{\mathrm{sym}}(d) \;\ge\; c_{\mathrm{mgf}}^{\mathrm{sym}}(3) \;\ge\; \frac{\sqrt{3}\,\pi^{3/2}}{12\arctan(1/\sqrt{2})} \;=\; 1.305841\dots \;>\; \frac{5\sqrt{6}\,\pi^{3/2}}{53} \;>\; \sqrt{\frac{\pi}{2}}.
+\end{equation}
+This exceeds $\sqrt{\pi/2}$ by $4.19\%$; moreover, the strict inequality $\frac{5\sqrt{6}\,\pi^{3/2}}{53} > \sqrt{\pi/2}$ reduces to $300\pi^2 > 53^2 = 2809$ and requires no computer assistance.
+\item[(c)] \textbf{(Dimension $d \ge 4$, Symmetric Cross-Polytope)} Let $X = \varepsilon R_4 e_I$ with $R_4 := \frac{194555}{100000}$ and $I \sim \mathrm{Unif}\{1,2,3,4\}$. Then $X$ is centrally symmetric and $1$-MGF-sub-Gaussian in $\R^4$, and testing $f(x) = \|x\|_\infty$ yields for all $d \ge 4$,
+\begin{equation}
+\label{eq:sep-d4}
+c_{\mathrm{mgf}}^\infty \;\ge\; c_{\mathrm{mgf}}^{\mathrm{sym},\infty} \;\ge\; c_{\mathrm{mgf}}^{\mathrm{sym}}(d) \;\ge\; c_{\mathrm{mgf}}^{\mathrm{sym}}(4) \;>\; 1.326455 \;>\; \sqrt{\frac{\pi}{2}} \qquad (+5.84\% \text{ certified}).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Summary of certified constants established in Theorems~\ref{thm:stationary}--\ref{thm:separation} (all enclosures verified by the AST-audited zero-float certifier \texttt{verify\_zero\_float.py} and Lean~4.36.0 \texttt{SubgaussianConvexOrder.lean}).}
+\label{tab:summary}
+\smallskip
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Quantity} & \textbf{Prior Literature} & \textbf{This Paper (Certified)} & \textbf{Cert.} \\
+\midrule
+Stationary Fernique $1/\CFern$ & Implicit ($< \infty$) & $\le 5.6023004 < 5.61$ & \texttt{C01}, Lean \\
+Stationary ratio $\CDF$ & Implicit ($< \infty$) & $\le 21.536537 < 21.54$ & \texttt{C01}, Lean \\
+Universal MGF $c_{\mathrm{mgf}}^\infty$ & $< \infty$~\cite{vanHandel2025,SongTalagrand2026} & $\in [1.326455,\, 21.536537]$ & \texttt{C01}, \texttt{C05} \\
+Sym.\ tail-to-MGF $\sigsym$ & Non-sharp & $= \sqrt{2 + 2\ln 2} = 1.840189\dots$ & \texttt{C02}, Lean \\
+Gen.\ tail-to-MGF $\siggen$ & Naive proxy $\le c_0$~\cite{DavisPower2026} & $\in [1.8769904,\, 1.8769907]$ (exact) & \texttt{C03}, Lean \\
+$1$D sym.\ tail $c_{\mathrm{tail}}^{\mathrm{sym}}(1)$ & $\le c_0 \approx 2.30952$~\cite{DavisPower2026} & $= 2.22660546\dots$ ($-3.59\%$, exact) & \texttt{C02}, Lean \\
+Universal sym.\ tail $c_{\mathrm{tail}}^{\mathrm{sym},\infty}$ & $< \infty$~\cite{vanHandel2025} & $\le 39.631292 < 39.64$ & \texttt{C02}, Lean \\
+Universal gen.\ tail $c_{\mathrm{tail}}^\infty$ & $< \infty$~\cite{vanHandel2025} & $\le 40.423880 < 40.43$ & \texttt{C03}, Lean \\
+$2$D lower bound $c_{\mathrm{mgf}}(2)$ & $\ge \sqrt{\pi/2} \approx 1.25331$~\cite{Zhang2026} & $\ge 1.311696$ ($+4.66\%$, triangle) & \texttt{C04}, Lean \\
+$3$D sym.\ $c_{\mathrm{mgf}}^{\mathrm{sym}}(3)$ & $\ge \sqrt{\pi/2} \approx 1.25331$ & $\ge 1.305841$ ($+4.19\%$, exact) & \texttt{C05}, Lean \\
+$4$D sym.\ $c_{\mathrm{mgf}}^{\mathrm{sym}}(4)$ & $\ge \sqrt{\pi/2} \approx 1.25331$ & $\ge 1.326455$ ($+5.84\%$, cross-polytope) & \texttt{C05}, Lean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_subgaussian_cx.png}
+\caption{Visual overview of the four main results. (a)~Optimization of the tensor-power stationary chaining constant $C_{\mathrm{DF}}(\rho)$ and Fernique constant $1/C_{\mathrm{Fern}}(\rho)$, attaining $\CDF \approx 21.5365$ at $\rho^\star \approx 29.79$. (b)~Exact tail-to-MGF curves $S(\lambda) = \frac{2}{\lambda^2}\ln \E[e^{\lambda X}]$ for the symmetric saturating law $X_{\mathrm{sym}}$ ($\sigsym = \sqrt{2+2\ln 2}$) and general bang-bang extremal $X^\star$ ($\siggen \approx 1.8770$), strictly $18.73\%$ below Davis--Power's $c_0$. (c)~Strict multidimensional separation $c_{\mathrm{mgf}}(d) > \sqrt{\pi/2}$ for regular simplices ($d \ge 2$) and symmetric cross-polytopes ($d \ge 3$), peaking at $d = 4$. (d)~Certified log-MGF deficits $\ln \E[e^{t\langle a^\star, X\rangle}] - t^2/2 \le 0$ for all $t \ge 0$.}
+\label{fig:overview}
+\end{figure}
+
+% ====================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:stationary}}{Theorem 1.1}: Tensor-Power Stationary Chaining}
+\label{sec:stationary}
+% ====================================================================
+
+If $\diam(T) = 0$, then $d(s, t) = 0$ for all $s, t \in T$, so $G_s = G_t$ and $X_s = X_t$ a.s.\ (by~\eqref{eq:proc-mgf}), whence $\E\sup_T X_t = \E\sup_T G_t = 0$ and all assertions of Theorem~\ref{thm:stationary} hold trivially. Assume henceforth that $D := \diam(T) > 0$, and let $\delta_0 := \min\{d(s, t) : s, t \in T,\, d(s, t) > 0\} > 0$ (which is strictly positive because $T$ is finite). Without loss of generality, by identifying points at distance $0$, we may assume $d$ is a metric on $T$ (if $d(s, t) = 0$, then $G_s = G_t$ and $X_s = X_t$ a.s., and quotienting by $\{d = 0\}$ preserves transitivity of $\Gamma$ and uniform ball volumes $v_P(r)$).
+
+\subsection{Tensor-Power Invariance}
+
+Fix an integer $P \ge 1$. Let $(X^{(1)}, \dots, X^{(P)})$ and $(G^{(1)}, \dots, G^{(P)})$ be independent copies of $(X_t)_{t \in T}$ and $(G_t)_{t \in T}$, respectively. On the product space $T^P$, define for $x = (x_1, \dots, x_P) \in T^P$:
+\[
+X_x^{(P)} \;:=\; \frac{1}{\sqrt{P}}\sum_{i=1}^P X_{x_i}^{(i)},
+\qquad
+G_x^{(P)} \;:=\; \frac{1}{\sqrt{P}}\sum_{i=1}^P G_{x_i}^{(i)}.
+\]
+Four properties hold verbatim:
+\begin{enumerate}
+\item \textbf{Transitivity and metric:} The product group $\Gamma^P$ acts transitively on $T^P$ preserving the law of $G^{(P)}$, and its canonical metric is
+\[
+\|G_x^{(P)} - G_y^{(P)}\|_{L^2} \;=\; \left(\frac{1}{P}\sum_{i=1}^P \|G_{x_i} - G_{y_i}\|_{L^2}^2\right)^{1/2} \;=\; d_P(x, y),
+\]
+with diameter $\diam(T^P, d_P) = D$ and minimum nonzero distance $d_{\min}(T^P, d_P) = \delta_0 / \sqrt{P}$.
+\item \textbf{Exact constant-$1$ MGF sub-Gaussianity:} By independence and~\eqref{eq:proc-mgf}, for all $x, y \in T^P$ and $\lambda \in \R$,
+\begin{equation}
+\label{eq:tp-mgf}
+\E\bigl[e^{\lambda(X_x^{(P)} - X_y^{(P)})}\bigr]
+\;=\; \prod_{i=1}^P \E\bigl[e^{(\lambda/\sqrt{P})(X_{x_i} - X_{y_i})}\bigr]
+\;\le\; \prod_{i=1}^P e^{\lambda^2 d(x_i, y_i)^2 / (2P)}
+\;=\; e^{\lambda^2 d_P(x, y)^2 / 2}.
+\end{equation}
+\item \textbf{Exact scaling of expectations:} Because the coordinates $x_1, \dots, x_P \in T$ vary independently,
+\[
+\sup_{x \in T^P} X_x^{(P)} \;=\; \frac{1}{\sqrt{P}}\sum_{i=1}^P \sup_{t \in T} X_t^{(i)},
+\qquad
+\sup_{x \in T^P} G_x^{(P)} \;=\; \frac{1}{\sqrt{P}}\sum_{i=1}^P \sup_{t \in T} G_t^{(i)},
+\]
+so taking expectations gives
+\begin{equation}
+\label{eq:tp-scaling}
+\E\sup_{t \in T} X_t \;=\; \frac{1}{\sqrt{P}}\,\E\sup_{x \in T^P} X_x^{(P)},
+\qquad
+\E\sup_{t \in T} G_t \;=\; \frac{1}{\sqrt{P}}\,\E\sup_{x \in T^P} G_x^{(P)}.
+\end{equation}
+\item \textbf{Uniform ball volume:} For every $r \ge 0$, every closed ball $B_P(x_0, r) := \{y \in T^P : d_P(x_0, y) \le r\}$ has the same cardinality $|T|^P v_P(r) \ge 1$, and $g_P(r) := \frac{1}{P}\ln(1/v_P(r)) \ge 0$ is non-increasing with $g_P(r) = 0$ for all $r \ge D$.
+\end{enumerate}
+
+\subsection{Lov\'asz--Stein Random Covering and Single-Parent Tree Chaining}
+
+The standard deterministic packing-covering bound on a stationary metric space loses a factor of $2$ in the radius ($N(\mathcal{X}, d, r) \le 1/v(r/2)$). Passing to $T^P$ removes this factor of $2$ completely via probabilistic covering.
+
+\begin{lemma}[Lov\'asz--Stein Covering Bound for Finite Transitive Metric Spaces]
+\label{lem:lovasz-stein}
+Let $(\mathcal{X}, d)$ be a finite metric space of cardinality $M := |\mathcal{X}| \ge 1$ admitting a transitive group of isometries, and let $v(r) := M^{-1} |B(x_0, r)| \in [M^{-1}, 1]$ for $r \ge 0$. Then the covering number $N(\mathcal{X}, d, r)$ (minimum cardinality of a subset $\mathcal{N} \subset \mathcal{X}$ such that $\mathcal{X} = \bigcup_{z \in \mathcal{N}} B(z, r)$) satisfies
+\begin{equation}
+\label{eq:lovasz-stein}
+N(\mathcal{X}, d, r) \;\le\; \frac{2 + \ln M}{v(r)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $M v(r) = |B(x_0, r)| \ge 1$, we have $\ln(M v(r)) \ge 0$. Set $k := \lceil \ln(M v(r)) / v(r) \rceil \ge 0$ and draw $Z_1, \dots, Z_k$ independently and uniformly from $\mathcal{X}$. Let $U := \mathcal{X} \setminus \bigcup_{j=1}^k B(Z_j, r)$ be the random set of uncovered points. Then $\{Z_1, \dots, Z_k\} \cup U$ is an $r$-net of $\mathcal{X}$. For every $x \in \mathcal{X}$, transitivity implies $|B(x, r)| = M v(r)$, so
+\[
+\PP(x \in U) \;=\; \bigl(1 - v(r)\bigr)^k \;\le\; e^{-k v(r)} \;\le\; e^{-\ln(M v(r))} \;=\; \frac{1}{M v(r)}.
+\]
+Summing over all $x \in \mathcal{X}$ gives $\E[|U|] \le 1/v(r)$, hence there exists a realization with
+\[
+N(\mathcal{X}, d, r) \;\le\; k + \frac{1}{v(r)} \;<\; \frac{\ln(M v(r))}{v(r)} + 1 + \frac{1}{v(r)} \;\le\; \frac{2 + \ln M}{v(r)},
+\]
+using $v(r) \le 1$ in the final step.
+\end{proof}
+
+\begin{lemma}[Single-Parent Tree Chaining]
+\label{lem:tree-chain}
+Let $(\mathcal{X}, d)$ be a finite metric space of diameter $D > 0$, let $(Y_x)_{x \in \mathcal{X}}$ be a centered $1$-MGF-sub-Gaussian process, and let $D = a_0 \ge a_1 \ge \dots \ge a_K \ge 0$ be any sequence with $a_K < \min\{d(x, y) : x \neq y\}$. Then
+\begin{equation}
+\label{eq:tree-chain}
+\E\sup_{x \in \mathcal{X}} Y_x \;\le\; \sqrt{2}\sum_{k=1}^K a_{k-1}\,\sqrt{\ln N(\mathcal{X}, d, a_k)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each $0 \le k \le K$, choose an $a_k$-net $\mathcal{N}_k \subset \mathcal{X}$ of cardinality $N_k := N(\mathcal{X}, d, a_k)$; since $a_0 = D$ we may take $\mathcal{N}_0 = \{x_0\}$ ($N_0 = 1$), and since $a_K < \min_{x \neq y} d(x, y)$ we have $\mathcal{N}_K = \mathcal{X}$. For each $k \in \{1, \dots, K\}$ and each $y \in \mathcal{N}_k$, fix a parent $p_k(y) \in \mathcal{N}_{k-1}$ with $d(y, p_k(y)) \le a_{k-1}$ (which exists because $\mathcal{N}_{k-1}$ is an $a_{k-1}$-net of $\mathcal{X}$).
+
+For every $x \in \mathcal{X}$, define recursively $\pi_K(x) := x$ and $\pi_{k-1}(x) := p_k(\pi_k(x)) \in \mathcal{N}_{k-1}$ for $k = K, K-1, \dots, 1$, so $\pi_0(x) = x_0$. Telescoping gives
+\[
+Y_x - Y_{x_0} \;=\; \sum_{k=1}^K \bigl(Y_{\pi_k(x)} - Y_{p_k(\pi_k(x))}\bigr)
+\;\le\; \sum_{k=1}^K \max_{y \in \mathcal{N}_k} \bigl(Y_y - Y_{p_k(y)}\bigr).
+\]
+Notice that at level $k$, the maximum runs over at most $N_k$ increments $Y_y - Y_{p_k(y)}$, each satisfying $\E[e^{\lambda(Y_y - Y_{p_k(y)})}] \le e^{\lambda^2 a_{k-1}^2 / 2}$. By the standard Pisier--Jensen maximal bound, for any $\lambda > 0$,
+\[
+\E\max_{y \in \mathcal{N}_k} \bigl(Y_y - Y_{p_k(y)}\bigr)
+\;\le\; \frac{1}{\lambda}\ln \sum_{y \in \mathcal{N}_k} \E\bigl[e^{\lambda(Y_y - Y_{p_k(y)})}\bigr]
+\;\le\; \frac{\ln N_k}{\lambda} + \frac{\lambda a_{k-1}^2}{2}.
+\]
+Optimizing at $\lambda = \sqrt{2\ln N_k} / a_{k-1}$ (or letting $\lambda \to \infty$ when $N_k = 1$) gives $\E\max_{y \in \mathcal{N}_k}(Y_y - Y_{p_k(y)}) \le a_{k-1}\sqrt{2\ln N_k}$. Summing over $k = 1, \dots, K$ and using $\E[Y_{x_0}] = 0$ proves~\eqref{eq:tree-chain}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stationary}(a)]
+Fix $q > 1$ (we will take $q = e$) and $P \ge 1$. For any log-shift $u \in [0, 1)$, set $a_0(u) := D$ and $a_k(u) := D q^{u - k}$ for $k = 1, \dots, K$, where $K \ge 1$ is the smallest integer with $D q^{1 - K} < \delta_0/\sqrt{P}$ (so $a_K(u) < \delta_0/\sqrt{P} = d_{\min}(T^P, d_P)$ for every $u \in [0, 1)$). Note that $a_0(u) = D \le q\,a_1(u)$ since $a_1(u) = D q^{u-1} \ge D/q$, and $a_{k-1}(u) = q\,a_k(u)$ for all $k \ge 2$. Applying Lemma~\ref{lem:tree-chain} and Lemma~\ref{lem:lovasz-stein} on $(T^P, d_P)$ (where $M = |T|^P$), and using $\sqrt{A + B} \le \sqrt{A} + \sqrt{B}$, we obtain for every $u \in [0, 1)$:
+\begin{align*}
+\E\sup_{t \in T} X_t
+&\;=\; \frac{1}{\sqrt{P}}\,\E\sup_{x \in T^P} X_x^{(P)}
+\;\le\; \frac{\sqrt{2}}{\sqrt{P}} \sum_{k=1}^K q\,a_k(u)\,\sqrt{\ln\frac{1}{v_P(a_k(u))} + \ln(2 + P\ln|T|)} \\
+&\;\le\; \sqrt{2}\,q \sum_{k=1}^K a_k(u)\,\sqrt{g_P(a_k(u))} \;+\; \sqrt{2}\,q \left(\sum_{k=1}^K a_k(u)\right) \sqrt{\frac{\ln(2 + P\ln|T|)}{P}}.
+\end{align*}
+The geometric sum satisfies $\sum_{k=1}^K a_k(u) \le D \sum_{k=1}^\infty q^{1 - k} = \frac{D q}{q - 1}$ independently of $P$ and $u$. Integrating over $u \in [0, 1)$ and making the change of variable $r = D q^{u - k}$ ($\dd r = (\ln q)\,r\,\dd u$, covering $(D q^{-K}, D]$ disjointly as $k$ runs over $1, \dots, K$ and $u \in [0, 1)$) gives
+\[
+\E\sup_{t \in T} X_t \;\le\; \frac{\sqrt{2}\,q}{\ln q} \int_0^D \sqrt{g_P(r)}\,\dd r \;+\; \frac{\sqrt{2}\,D q^2}{q - 1}\sqrt{\frac{\ln(2 + P\ln|T|)}{P}}.
+\]
+Setting $q = e$ (which minimizes $q/\ln q$ at $e$) and taking $\liminf_{P \to \infty}$ yields~\eqref{eq:tp-upper}.
+\end{proof}
+
+\subsection{Tensor-Power Slepian--Borell--TIS Stationary Lower Bound}
+
+We first record two completely elementary, uniform finite-$m$ Gaussian lemmas whose additive constants vanish at rate $O(1/\sqrt{P})$ on $T^P$.
+
+\begin{lemma}[Uniform Finite-$m$ Lower Bound for Gaussian Maxima]
+\label{lem:gauss-max-lb}
+There exists an explicit constant $C_0 := 3$ such that for every integer $m \ge 1$ and i.i.d.\ standard normal random variables $Z_1, \dots, Z_m \sim \mathcal{N}(0, 1)$,
+\begin{equation}
+\label{eq:gauss-max-lb}
+\E\max_{1 \le j \le m} Z_j \;\ge\; \sqrt{2\ln m} - C_0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $1 \le m \le 90$, $\sqrt{2\ln m} < 3 = C_0$, while $\E\max_{1 \le j \le m} Z_j \ge \E[Z_1] = 0$, so~\eqref{eq:gauss-max-lb} holds trivially. Assume $m \ge 91$, so $L := \sqrt{2\ln m} > 3$, and set $u' := L - \frac{\ln(16 L)}{L}$. Since $x \mapsto \frac{\ln(16 x)}{x}$ is decreasing on $[1, \infty)$ with value $\frac{\ln 48}{3} < 1.30$, we have $u' > L - 1.30 > 1.70$, and $u'^2 + 1 < 2 u'^2 < 2 L^2$. By the standard Mills ratio lower bound $1 - \Phi(u') \ge \frac{u'}{\sqrt{2\pi}(u'^2+1)} e^{-u'^2/2} \ge \frac{1}{2\sqrt{2\pi}\,L} e^{-u'^2/2}$ (since $u'/(u'^2+1) \ge 1/(2L)$ for $u' \ge 1$ and $u' < L$):
+\[
+m\bigl(1 - \Phi(u')\bigr) \;\ge\; \frac{m}{2\sqrt{2\pi}\,L}\,e^{-u'^2/2}
+\;=\; \frac{16}{2\sqrt{2\pi}}\,\exp\!\left(-\frac{(\ln(16 L))^2}{2 L^2}\right)
+\;\ge\; \frac{8}{\sqrt{2\pi}}\,e^{-1.30^2/2} \;>\; 1.37.
+\]
+Hence $\PP(\max_{1 \le j \le m} Z_j < u') = \Phi(u')^m \le e^{-m(1-\Phi(u'))} < e^{-1.37} < 0.26 < \frac{1}{2}$, so the median of $M_m := \max_{1 \le j \le m} Z_j$ satisfies $\mathrm{Med}(M_m) \ge u' > L - 1.30$. Because $z \mapsto \max_{1 \le j \le m} z_j$ is $1$-Lipschitz on $\R^m$ with respect to the Euclidean norm, the one-sided Gaussian isoperimetric inequality~\cite{Borell1975TIS} gives $\PP(\mathrm{Med}(M_m) - M_m \ge t) \le \frac{1}{2} e^{-t^2/2}$ for all $t \ge 0$, whence
+\[
+\mathrm{Med}(M_m) - \E[M_m] \;\le\; \E\bigl[(\mathrm{Med}(M_m) - M_m)_+\bigr] \;\le\; \frac{1}{2}\int_0^\infty e^{-t^2/2}\,\dd t \;=\; \frac{\sqrt{2\pi}}{4} \;<\; 0.63.
+\]
+Therefore $\E[M_m] > (L - 1.30) - 0.63 > L - 2 > L - 3$ for every $m \ge 91$.
+\end{proof}
+
+\begin{lemma}[Uniform Finite-$m$ Borell--TIS Maximal Bound]
+\label{lem:borell-max-ub}
+Let $s > 0$ and let $W_1, \dots, W_m$ be real random variables satisfying $\PP(W_j \ge u) \le e^{-u^2/(2s^2)}$ for all $u \ge 0$ and $1 \le j \le m$. Then
+\begin{equation}
+\label{eq:borell-max-ub}
+\E\max_{1 \le j \le m} W_j \;\le\; s\sqrt{2\ln m} + \sqrt{\frac{\pi}{2}}\,s.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $m = 1$, $\E[W_1] \le \int_0^\infty \PP(W_1 \ge u)\,\dd u \le \int_0^\infty e^{-u^2/(2s^2)}\,\dd u = s\sqrt{\pi/2}$. For $m \ge 2$, set $u_0 := s\sqrt{2\ln m} > 0$. By union bound,
+\begin{align*}
+\E\max_{1 \le j \le m} W_j
+&\;\le\; u_0 + \int_{u_0}^\infty \PP\Bigl(\max_{1 \le j \le m} W_j \ge u\Bigr)\,\dd u
+\;\le\; u_0 + m \int_{u_0}^\infty e^{-u^2/(2s^2)}\,\dd u \\
+&\;\le\; u_0 + m \int_{u_0}^\infty \frac{u}{u_0}\,e^{-u^2/(2s^2)}\,\dd u
+\;=\; u_0 + \frac{m s^2}{u_0}\,e^{-u_0^2/(2s^2)}
+\;=\; s\sqrt{2\ln m} + \frac{s}{\sqrt{2\ln m}},
+\end{align*}
+and since $m \ge 2$ implies $\frac{1}{\sqrt{2\ln m}} \le \frac{1}{\sqrt{2\ln 2}} < 0.85 < \sqrt{\pi/2}$,~\eqref{eq:borell-max-ub} holds for all $m \ge 1$.
+\end{proof}
+
+\begin{lemma}[One-Step Stationary Fernique Increment on $T^P$]
+\label{lem:fernique-step}
+For $P \ge 1$ and $r \ge 0$, define $E_P(r) := \E\sup_{x \in B_P(x_0, r)} G_x^{(P)}$ (independent of $x_0 \in T^P$ by transitivity). Fix any $\rho > 1 + \sqrt{2}$, any $\theta \in (\sqrt{2}/\rho,\, 1 - 1/\rho)$, and any $r > 0$. Set $s := r/\rho$ and $\delta := \theta r$. Then
+\begin{equation}
+\label{eq:fernique-step}
+E_P(r) - E_P(s) \;\ge\; (\delta - \sqrt{2}\,s)\,\sqrt{P\bigl(g_P(\delta) - g_P(r - s)\bigr)} \;-\; C_1\,r,
+\end{equation}
+where $C_1 := \frac{3\theta}{\sqrt{2}} + \frac{\sqrt{\pi/2}}{\rho}$.
+\end{lemma}
+
+\begin{proof}
+Choose a maximal $\delta$-separated subset $\{x_1, \dots, x_m\} \subset B_P(x_0, r - s)$, meaning $d_P(x_i, x_j) \ge \delta$ for all $i \neq j$ and $B_P(x_0, r - s) \subset \bigcup_{j=1}^m B_P(x_j, \delta)$. By transitivity and union bound on cardinalities, $v_P(r - s) \le m\,v_P(\delta)$, hence
+\[
+\ln m \;\ge\; \ln\frac{v_P(r - s)}{v_P(\delta)} \;=\; P\bigl(g_P(\delta) - g_P(r - s)\bigr).
+\]
+If $m = 1$, then $g_P(\delta) - g_P(r - s) \le 0$ (hence $= 0$ since $\delta < r - s$), and $E_P(r) - E_P(s) \ge 0 \ge -C_1 r$ trivially. Assume $m \ge 2$. Since $x_j \in B_P(x_0, r - s)$, the triangle inequality gives $B_P(x_j, s) \subset B_P(x_0, r)$ for every $j = 1, \dots, m$. Writing $Y_j := \sup_{x \in B_P(x_j, s)} (G_x^{(P)} - G_{x_j}^{(P)})$, transitivity yields $\E[Y_j] = E_P(s)$ for all $j$, and
+\[
+\sup_{x \in B_P(x_0, r)} G_x^{(P)}
+\;\ge\; \max_{1 \le j \le m} \bigl(G_{x_j}^{(P)} + Y_j\bigr)
+\;\ge\; E_P(s) + \max_{1 \le j \le m} G_{x_j}^{(P)} - \max_{1 \le j \le m} \bigl(E_P(s) - Y_j\bigr).
+\]
+We bound the two maxima separately:
+\begin{enumerate}
+\item For all $i \neq j$, $\|G_{x_i}^{(P)} - G_{x_j}^{(P)}\|_{L^2} = d_P(x_i, x_j) \ge \delta = \|(\delta/\sqrt{2}) Z_i - (\delta/\sqrt{2}) Z_j\|_{L^2}$ for i.i.d.\ $Z_j \sim \mathcal{N}(0, 1)$. By the Sudakov--Fernique (Slepian) comparison inequality~\cite{Fernique1975,Talagrand2014} and Lemma~\ref{lem:gauss-max-lb},
+\[
+\E\max_{1 \le j \le m} G_{x_j}^{(P)} \;\ge\; \frac{\delta}{\sqrt{2}}\,\E\max_{1 \le j \le m} Z_j \;\ge\; \delta\sqrt{\ln m} - \frac{3\delta}{\sqrt{2}}.
+\]
+\item For each $j$, the centered Gaussian process $(G_x^{(P)} - G_{x_j}^{(P)})_{x \in B_P(x_j, s)}$ has maximum pointwise variance $\sup_{x \in B_P(x_j, s)} d_P(x, x_j)^2 \le s^2$. By the Borell--TIS Gaussian concentration inequality~\cite{Borell1975TIS,Talagrand2014}, $W_j := E_P(s) - Y_j$ satisfies $\PP(W_j \ge u) \le e^{-u^2/(2s^2)}$ for all $u \ge 0$. Applying Lemma~\ref{lem:borell-max-ub} gives
+\[
+\E\max_{1 \le j \le m} \bigl(E_P(s) - Y_j\bigr) \;\le\; \sqrt{2}\,s\sqrt{\ln m} + \sqrt{\frac{\pi}{2}}\,s.
+\]
+\end{enumerate}
+Combining both bounds and noting $\delta - \sqrt{2}\,s = (\theta - \sqrt{2}/\rho)r > 0$ yields~\eqref{eq:fernique-step}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stationary}(b)--(c)]
+Fix $\rho > 1 + \sqrt{2}$ and $\theta \in (\sqrt{2}/\rho,\, 1 - 1/\rho)$. For any $P \ge 1$ and $u \in [0, 1)$, define the bi-infinite geometric ladder $r_k(u) := D \rho^{u - k}$ ($k \in \Z$). Observe two boundary facts:
+\begin{itemize}
+\item Set $k_{\min} := -\lceil \log_\rho(1/\theta)\rceil \le 0$. For every $k \le k_{\min}$ and every $u \in [0, 1)$, we have $\theta r_k(u) = \theta D \rho^{u - k} \ge \theta D \rho^{\lceil \log_\rho(1/\theta)\rceil} \ge D$, hence also $(1 - 1/\rho)r_k(u) > \theta r_k(u) \ge D$ and $r_k(u) > D$. In particular $E_P(r_{k_{\min}}(u)) = E_P(D) = \E\sup_{T^P} G^{(P)}$, while $g_P(\theta r_k(u)) = g_P((1 - 1/\rho)r_k(u)) = 0$ for all $k \le k_{\min}$.
+\item Set $K_P(u) := \lfloor \log_\rho(D\sqrt{P}/\delta_0) + u\rfloor \ge 0$. For every $k \ge K_P(u) + 1$, we have $r_k(u) < \delta_0/\sqrt{P} = d_{\min}(T^P, d_P)$, so the ball $B_P(x_0, r_k(u)) = \{x_0\}$ is a singleton; hence $E_P(r_{K_P(u)+1}(u)) = 0$, while for all $k \ge K_P(u) + 1$ both $\theta r_k(u)$ and $(1 - 1/\rho)r_k(u)$ lie strictly below $\delta_0/\sqrt{P}$, giving $g_P(\theta r_k(u)) = g_P((1 - 1/\rho)r_k(u)) = \ln|T|$ and difference $0$.
+\end{itemize}
+Applying Lemma~\ref{lem:fernique-step} to the finitely many active indices $k \in \{k_{\min}, \dots, K_P(u)\}$ and telescoping the exact identity $E_P(D) = E_P(r_{k_{\min}}(u)) - E_P(r_{K_P(u)+1}(u)) = \sum_{k = k_{\min}}^{K_P(u)} (E_P(r_k(u)) - E_P(r_{k+1}(u)))$ gives
+\[
+E_P(D) \;\ge\; \Bigl(\theta - \frac{\sqrt{2}}{\rho}\Bigr) \sum_{k \in \Z} r_k(u)\,\sqrt{P\bigl(g_P(\theta r_k(u)) - g_P((1-1/\rho)r_k(u))\bigr)} \;-\; C_1 \sum_{k = k_{\min}}^{K_P(u)} r_k(u).
+\]
+The error sum is bounded uniformly in $P$ and $u$ by $\sum_{k \ge k_{\min}} D \rho^{1 - k} = \frac{D \rho^{2 - k_{\min}}}{\rho - 1} =: C_2(D, \rho, \theta) < \infty$. Dividing by $\sqrt{P}$, using~\eqref{eq:tp-scaling}, and integrating over $u \in [0, 1)$ (via $r = D\rho^{u-k}$, $\dd r = (\ln\rho)\,r\,\dd u$) yields
+\[
+\E\sup_{t \in T} G_t \;\ge\; \frac{\theta - \sqrt{2}/\rho}{\ln\rho} \int_0^\infty \sqrt{g_P(\theta r) - g_P\bigl((1-1/\rho)r\bigr)}\,\dd r \;-\; \frac{C_1 C_2}{\sqrt{P}}.
+\]
+Now apply the elementary inequality $\sqrt{A - B} \ge \sqrt{A} - \sqrt{B}$ for all $A \ge B \ge 0$ (verified algebraically as $(a-b)^2 \le a^2 - b^2$ in Lean~\texttt{sub\_sq\_le\_sq\_sub}):
+\begin{align*}
+\int_0^\infty \sqrt{g_P(\theta r) - g_P\bigl((1-1/\rho)r\bigr)}\,\dd r
+&\;\ge\; \int_0^\infty \sqrt{g_P(\theta r)}\,\dd r - \int_0^\infty \sqrt{g_P\bigl((1-1/\rho)r\bigr)}\,\dd r \\
+&\;=\; \left(\frac{1}{\theta} - \frac{1}{1 - 1/\rho}\right) \int_0^D \sqrt{g_P(x)}\,\dd x.
+\end{align*}
+Setting $a := \sqrt{2}/\rho$ and $b := 1 - 1/\rho$, the prefactor is $\frac{1}{\ln\rho}(\theta - a)\bigl(\frac{1}{\theta} - \frac{1}{b}\bigr)$. By AM--GM (formalized in Lean~\texttt{fernique\_theta\_opt\_alg}), its maximum over $\theta \in (a, b)$ is attained at $\theta = \sqrt{ab}$, with value
+\[
+C_{\mathrm{Fern}}(\rho) \;:=\; \frac{(1 - \sqrt{a/b})^2}{\ln\rho} \;=\; \frac{\Bigl(1 - \sqrt{\frac{\sqrt{2}}{\rho - 1}}\Bigr)^2}{\ln\rho}.
+\]
+Thus for every $P \ge 1$ and every $\rho > 1 + \sqrt{2}$,
+\begin{equation}
+\label{eq:fixed-P-lower}
+\E\sup_{t \in T} G_t \;\ge\; C_{\mathrm{Fern}}(\rho)\int_0^D \sqrt{g_P(r)}\,\dd r \;-\; \frac{C_1 C_2}{\sqrt{P}}.
+\end{equation}
+Taking $\limsup_{P \to \infty}$ and then $\sup_{\rho > 1+\sqrt{2}}$ yields~\eqref{eq:tp-lower}. Moreover, combining~\eqref{eq:fixed-P-lower} directly with the fixed-$P$ upper bound from the proof of part~(a) eliminates $\int_0^D \sqrt{g_P(r)}\,\dd r$ before taking any limit:
+\[
+\E\sup_{t \in T} X_t \;\le\; \frac{e\sqrt{2}}{C_{\mathrm{Fern}}(\rho)}\,\E\sup_{t \in T} G_t \;+\; O_{T,\rho}\!\left(\sqrt{\frac{\ln P}{P}}\right)
+\qquad \forall\,P \ge 1.
+\]
+Letting $P \to \infty$ and optimizing over $\rho$ (certified at the explicit rational $\rho_0 = 29792656/10^6$ in Certificate~\texttt{C01}) proves~\eqref{eq:cdf-bound}.
+\end{proof}
+
+% ====================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:vanhandel}}{Theorem 1.2}: Self-Contained Stationary Lifting}
+\label{sec:lifting}
+% ====================================================================
+
+To keep our proof of Theorem~\ref{thm:vanhandel} completely self-contained without importing unrefereed results as black boxes, we present the full stationary lifting from~\cite{Liu2025,vanHandel2025} adapted to the MGF assumption~\eqref{eq:proc-mgf}, highlighting why MGF sub-Gaussianity incurs \emph{zero} tensorization constant loss.
+
+For a finite set $T$, a centered integrable process $Y = (Y_t)_{t \in T}$ with law $P_Y$ on $\R^T$, and a probability measure $\mu$ on $T$, define Fernique's coupling functional
+\[
+\mathcal{F}(P_Y, \mu) \;:=\; \sup_{(Y, Z)} \E[Y_Z],
+\]
+where the supremum ranges over all couplings of $Y \sim P_Y$ and $Z \sim \mu$.
+
+\begin{lemma}[Variational Shift Identity and Continuity]
+\label{lem:fernique-func}
+Let $T$ be finite and let $P_Y$ be a probability measure on $\R^T$ with $\int \|y\|_\infty\,P_Y(\dd y) < \infty$.
+\begin{enumerate}
+\item[(a)] For every shift vector $m = (m_t)_{t \in T} \in \R^T$,
+\[
+\E\Bigl[\sup_{t \in T} (Y_t + m_t)\Bigr] \;=\; \sup_{\mu \in \mathcal{P}(T)} \Bigl\{\mathcal{F}(P_Y, \mu) + \sum_{t \in T} m_t \mu(\{t\})\Bigr\}.
+\]
+\item[(b)] For any probability measures $P_Y, P_{Y'}$ on $\R^T$ and $\mu \in \mathcal{P}(T)$, $|\mathcal{F}(P_Y, \mu) - \mathcal{F}(P_{Y'}, \mu)| \le W_1(P_Y, P_{Y'})$, where $W_1$ is the $1$-Wasserstein distance with respect to $\|\cdot\|_\infty$.
+\item[(c)] For any $\mu, \mu' \in \mathcal{P}(T)$ and any $r > 0$,
+\[
+|\mathcal{F}(P_Y, \mu) - \mathcal{F}(P_Y, \mu')| \;\le\; 2r\|\mu - \mu'\|_{\mathrm{TV}} + 2\E[\|Y\|_\infty \mathbf{1}_{\|Y\|_\infty > r}];
+\]
+hence $\mu \mapsto \mathcal{F}(P_Y, \mu)$ is continuous on $\mathcal{P}(T)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a)~For any coupling $(Y, Z)$ with $Z \sim \mu$, $Y_Z + m_Z \le \sup_{t \in T}(Y_t + m_t)$, giving $\ge$. Equality is attained by taking $Z \in \arg\max_{t \in T}(Y_t + m_t)$ and setting $\mu := \mathrm{Law}(Z)$.
+
+(b)~For any coupling $(Y, Y')$ of $P_Y, P_{Y'}$ and any coupling with $Z \sim \mu$, $\E[Y_Z] - \E[Y'_Z] \le \E[\|Y - Y'\|_\infty]$; taking suprema over $Z$ and infimum over $(Y, Y')$ yields the $W_1$-Lipschitz bound.
+
+(c)~Fix any coupling $(Y, Z)$ of $(P_Y, \mu)$ and extend it by a maximal coupling $(Z, Z')$ of $(\mu, \mu')$ satisfying $\PP(Z \neq Z') = \|\mu - \mu'\|_{\mathrm{TV}}$ (using the gluing lemma on the finite space $T$). Since $|Y_Z - Y_{Z'}| \le 2\|Y\|_\infty \mathbf{1}_{\{Z \neq Z'\}} \le 2r\,\mathbf{1}_{\{Z \neq Z'\}} + 2\|Y\|_\infty \mathbf{1}_{\{\|Y\|_\infty > r\}}$, taking expectations gives $\E[Y_Z] \le \E[Y_{Z'}] + 2r\|\mu - \mu'\|_{\mathrm{TV}} + 2\E[\|Y\|_\infty \mathbf{1}_{\{\|Y\|_\infty > r\}}]$. Taking the supremum over couplings of $(P_Y, \mu)$ and reversing the roles of $\mu, \mu'$ yields the inequality; since $\E[\|Y\|_\infty] < \infty$, letting $r \to \infty$ after $\|\mu - \mu'\|_{\mathrm{TV}} \to 0$ proves continuity.
+\end{proof}
+
+\begin{proposition}[Birkhoff--Wasserstein Stationary Lifting~\cite{Liu2025,vanHandel2025}]
+\label{prop:lifting}
+Let $\mu \in \mathcal{P}(T)$ have rational weights $\mu(\{t\}) = k_t / K$ ($k_t \in \N_{\ge 0}$, $\sum_{t \in T} k_t = K$). For each $N \ge 1$, let $T_N(\mu) \subset T^{NK}$ be the set of all tuples $s = (s_1, \dots, s_{NK})$ in which each $t \in T$ appears exactly $N k_t$ times. Let $Y^{(1)}, Y^{(2)}, \dots$ be i.i.d.\ copies of $Y \sim P_Y$, and define the process on $T_N(\mu)$ by
+\[
+\widetilde{Y}_s^{(N)} \;:=\; \frac{1}{\sqrt{NK}} \sum_{i=1}^{NK} Y_{s_i}^{(i)}
+\qquad (s \in T_N(\mu)).
+\]
+Then the symmetric group $S_{NK}$ acts transitively on $T_N(\mu)$ preserving the law of $\widetilde{Y}^{(N)}$, and
+\begin{equation}
+\label{eq:lifting-limit}
+\mathcal{F}(P_Y, \mu) \;=\; \lim_{N \to \infty} \frac{1}{\sqrt{NK}}\,\E\Bigl[\sup_{s \in T_N(\mu)} \widetilde{Y}_s^{(N)}\Bigr].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Transitivity of $S_{NK}$ on $T_N(\mu)$ and law-invariance of $\widetilde{Y}^{(N)}$ follow immediately from exchangeability of the i.i.d.\ copies $Y^{(i)}$. Fix a reference tuple $s^\circ \in T_N(\mu)$ and let $\widehat{P}_{NK} := \frac{1}{NK}\sum_{i=1}^{NK} \delta_{Y^{(i)}}$ be the empirical measure on $\R^T$. Any coupling of $\widehat{P}_{NK}$ with $\mu$ is represented by an $NK \times NK$ doubly stochastic matrix $\Pi$ assigning probability $\frac{1}{NK}\Pi_{ij}$ to $(Y^{(i)}, s^\circ_j)$. By Birkhoff's theorem (every doubly stochastic matrix is a convex combination of permutation matrices),
+\[
+\mathcal{F}(\widehat{P}_{NK}, \mu)
+\;=\; \max_{\Pi \text{ doubly stoch.}} \frac{1}{NK}\sum_{i,j=1}^{NK} \Pi_{ij} Y^{(i)}_{s^\circ_j}
+\;=\; \max_{\sigma \in S_{NK}} \frac{1}{NK}\sum_{i=1}^{NK} Y^{(i)}_{s^\circ_{\sigma(i)}}
+\;=\; \frac{1}{\sqrt{NK}}\sup_{s \in T_N(\mu)} \widetilde{Y}_s^{(N)}.
+\]
+By the strong law of large numbers, $\widehat{P}_{NK} \to P_Y$ weakly a.s.\ and $\int \|y\|_\infty\,\widehat{P}_{NK}(\dd y) \to \E[\|Y\|_\infty]$ a.s., whence $W_1(\widehat{P}_{NK}, P_Y) \to 0$ a.s. Since $W_1(\widehat{P}_{NK}, P_Y) \le \int \|y\|_\infty\,\widehat{P}_{NK}(\dd y) + \E[\|Y\|_\infty]$, uniform integrability yields convergence in $L^1$. Taking expectations and applying Lemma~\ref{lem:fernique-func}(b) proves~\eqref{eq:lifting-limit}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vanhandel}]
+(a)~By Lemma~\ref{lem:fernique-func}(a),~\eqref{eq:shifted-proc} reduces to showing $\mathcal{F}(P_X, \mu) \le \CDF\,\mathcal{F}(P_G, \mu)$ for every $\mu \in \mathcal{P}(T)$, since $\mathcal{F}(P_{cG}, \mu) = c\,\mathcal{F}(P_G, \mu)$ for $c > 0$. By Lemma~\ref{lem:fernique-func}(c) and density of rational probability measures on the finite set $T$, it suffices to prove this when $\mu$ has rational weights $k_t / K$.
+
+For each $N \ge 1$, form the stationary lifted processes $\widetilde{X}^{(N)}$ and $\widetilde{G}^{(N)}$ on $T_N(\mu)$ as in Proposition~\ref{prop:lifting}. The canonical metric of $\widetilde{G}^{(N)}$ is
+\[
+d_N(s, s') \;=\; \bigl\|\widetilde{G}_s^{(N)} - \widetilde{G}_{s'}^{(N)}\bigr\|_{L^2} \;=\; \left(\frac{1}{NK}\sum_{i=1}^{NK} d(s_i, s'_i)^2\right)^{1/2}.
+\]
+Crucially, because $X$ obeys the MGF bound~\eqref{eq:proc-mgf}, the lifted process $\widetilde{X}^{(N)}$ obeys the \emph{exact same} $1$-MGF-sub-Gaussian bound with respect to $d_N$ with constant $1$ (zero Vershynin loss):
+\[
+\E\bigl[e^{\lambda(\widetilde{X}_s^{(N)} - \widetilde{X}_{s'}^{(N)})}\bigr]
+\;=\; \prod_{i=1}^{NK} \E\bigl[e^{(\lambda/\sqrt{NK})(X_{s_i} - X_{s'_i})}\bigr]
+\;\le\; \prod_{i=1}^{NK} e^{\lambda^2 d(s_i, s'_i)^2 / (2NK)}
+\;=\; e^{\lambda^2 d_N(s, s')^2 / 2}.
+\]
+Applying Theorem~\ref{thm:stationary}(c) to $(\widetilde{X}^{(N)}, \widetilde{G}^{(N)})$ on $T_N(\mu)$ gives $\E\sup_{T_N(\mu)} \widetilde{X}^{(N)} \le \CDF\,\E\sup_{T_N(\mu)} \widetilde{G}^{(N)}$ for every $N \ge 1$. Dividing by $\sqrt{NK}$ and letting $N \to \infty$ via Proposition~\ref{prop:lifting} proves $\mathcal{F}(P_X, \mu) \le \CDF\,\mathcal{F}(P_G, \mu)$, establishing~\eqref{eq:shifted-proc}.
+
+(b)~Let $X \in \R^d$ be $1$-MGF-sub-Gaussian and let $f : \R^d \to \R$ be any convex function with $\E[f(\CDF G)] < \infty$. If $f(x) = \max_{t \in T}(\langle t, x\rangle + m_t)$ for a finite subset $T \subset \R^d$, setting $X_t := \langle t, X\rangle$ and $G_t := \langle t, G\rangle$ gives $d(s, t) = \|s - t\|_2$ and $\E[e^{\lambda(X_s - X_t)}] = \E[e^{\langle \lambda(s-t), X\rangle}] \le e^{\lambda^2\|s-t\|_2^2/2}$, so~\eqref{eq:shifted-proc} immediately yields $\E[f(X)] \le \E[f(\CDF G)]$. For a general convex $f : \R^d \to \R$, choose a supporting affine function $\ell_0(x) = \langle a_0, x\rangle + b_0 \le f(x)$ and an increasing sequence $f_k(x) = \max_{1 \le j \le k}(\langle a_j, x\rangle + b_j) \uparrow f(x)$ pointwise with $f_1 = \ell_0$. Then $f_k(x) - \ell_0(x) \ge 0$ increases monotonically to $f(x) - \ell_0(x)$, and since $\E[\ell_0(X)] = b_0 = \E[\ell_0(\CDF G)]$, monotone convergence gives $\E[f(X)] \le \E[f(\CDF G)]$. Finally, Strassen's theorem~\cite{Strassen1965} yields the martingale coupling $X = \CDF\,\E[G \mid X]$.
+\end{proof}
+
+% ====================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:tail-mgf}}{Theorem 1.3}: Exact Sharp Tail-to-MGF Equivalence}
+\label{sec:tail-mgf}
+% ====================================================================
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:tail-mgf}(a)}{Theorem 1.3(a)}: Exact Symmetric Sharp Constant}
+
+Let $X$ be a symmetric real random variable satisfying $\PP(|X| > t) \le s_G(t) = \min(1, 2e^{-t^2/2})$ for all $t \ge 0$, and let $X_{\mathrm{sym}}$ be the symmetric random variable with $\PP(|X_{\mathrm{sym}}| > t) = s_G(t)$. By symmetry, $\E[e^{\lambda X}] = \E[\cosh(\lambda X)] = \sum_{k=0}^\infty \frac{\lambda^{2k}}{(2k)!}\E[|X|^{2k}]$. For every integer $k \ge 1$, layer-cake integration yields
+\[
+\E[|X|^{2k}] \;=\; \int_0^\infty 2k\,t^{2k-1}\PP(|X| > t)\,\dd t \;\le\; \int_0^\infty 2k\,t^{2k-1} s_G(t)\,\dd t \;=\; \E[X_{\mathrm{sym}}^{2k}].
+\]
+We evaluate $\E[X_{\mathrm{sym}}^{2k}]$ in exact closed form. With $t_0 = \sqrt{2\ln 2}$ and the substitution $u = t^2/2$ ($t_0^2/2 = \ln 2$):
+\begin{align*}
+\E[X_{\mathrm{sym}}^{2k}]
+&\;=\; t_0^{2k} + 2\int_{t_0}^\infty 2k\,t^{2k-1} e^{-t^2/2}\,\dd t
+\;=\; (2\ln 2)^k + 2 \cdot 2^k k \int_{\ln 2}^\infty u^{k-1} e^{-u}\,\dd u \\
+&\;=\; (2\ln 2)^k + 2 \cdot 2^k k!\,e^{-\ln 2}\sum_{j=0}^{k-1} \frac{(\ln 2)^j}{j!}
+\;=\; 2^k k!\sum_{j=0}^k \frac{(\ln 2)^j}{j!}
+\;=\; 2^k k!\,e_k(\ln 2),
+\end{align*}
+where $e_k(x) := \sum_{j=0}^k x^j/j!$ is the $k$-th Taylor partial sum of $e^x$. Now compare each term of $\E[\cosh(\lambda X_{\mathrm{sym}})] = \sum_{k=0}^\infty \frac{\E[X_{\mathrm{sym}}^{2k}]}{(2k)!}\lambda^{2k}$ against $\exp\bigl((1 + \ln 2)\lambda^2\bigr) = \sum_{k=0}^\infty \frac{(1 + \ln 2)^k}{k!}\lambda^{2k}$:
+\begin{itemize}
+\item For $k = 0$: $1 = 1$.
+\item For $k = 1$: $\frac{2^1 \cdot 1!\,(1 + \ln 2)}{2!} = 1 + \ln 2 = \frac{(1 + \ln 2)^1}{1!}$ (exact equality!).
+\item For every $k \ge 2$: we have $e_k(\ln 2) < e^{\ln 2} = 2$, and the elementary binomial bound $2^k (k!)^2 \le (2k)!$ (formalized universally in Lean~\texttt{pow2\_mul\_fact\_sq\_le\_fact\_two}, since $\binom{2k}{k} = \prod_{j=1}^k \frac{k+j}{j} \ge 2^k$), together with $2 < (1 + \ln 2)^2 \approx 2.8668$ (Lean~\texttt{one\_plus\_ln2\_sq\_gt\_two}), gives
+\[
+\frac{2^k k!\,e_k(\ln 2)}{(2k)!} \;<\; \frac{2 \cdot 2^k k!}{(2k)!} \;\le\; \frac{2}{k!} \;<\; \frac{(1 + \ln 2)^2}{k!} \;\le\; \frac{(1 + \ln 2)^k}{k!}.
+\]
+\end{itemize}
+Summing over $k \ge 0$ proves $\E[e^{\lambda X}] \le \E[\cosh(\lambda X_{\mathrm{sym}})] \le \exp\bigl(\frac{2 + 2\ln 2}{2}\lambda^2\bigr)$ for all $\lambda \in \R$. Sharpness of $\sigsym = \sqrt{2 + 2\ln 2}$ follows from $\lim_{\lambda \to 0} \frac{2}{\lambda^2}\ln \E[\cosh(\lambda X_{\mathrm{sym}})] = \Var(X_{\mathrm{sym}}) = 2 + 2\ln 2$.
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:tail-mgf}(b)--(c)}{Theorem 1.3(b)-(c)}: Bang-Bang Global Optimality and Certification}
+
+First, verify existence and uniqueness of $r_\star$. Let $F(r) := \int_r^\infty 2 t^2 e^{-t^2/2}\,\dd t$ for $r \ge t_0$. Integration by parts yields the closed form $F(r) = 2 r e^{-r^2/2} + 2\sqrt{2\pi}(1 - \Phi(r))$, which is continuous and strictly decreasing on $[t_0, \infty)$ with $F(t_0) = M_1 := \E[|X_{\mathrm{sym}}|] = t_0 + 2\sqrt{2\pi}(1 - \Phi(t_0))$ and $\lim_{r \to \infty} F(r) = 0$. Hence~\eqref{eq:rstar-eq} has a unique root $r_\star \in (t_0, \infty)$ (enclosed in Certificate~\texttt{C03} to $18$ digits as $r_\star = 1.80333838968402637\dots$). By construction, $X^\star$ has Lebesgue density $2 t e^{-t^2/2}$ on $[-r_\star, -t_0] \cup [r_\star, \infty)$ (where $x = -t$ on $[-r_\star, -t_0]$), so $|X^\star| \stackrel{d}{=} |X_{\mathrm{sym}}|$ and
+\[
+\E[X^\star] \;=\; \int_{r_\star}^\infty 2 t^2 e^{-t^2/2}\,\dd t - \int_{t_0}^{r_\star} 2 t^2 e^{-t^2/2}\,\dd t \;=\; F(r_\star) - \bigl(M_1 - F(r_\star)\bigr) \;=\; 0.
+\]
+
+\begin{lemma}[Simultaneous Bang-Bang Optimality and Uniqueness for All $\lambda > 0$]
+\label{lem:bang-bang}
+For every centered $1$-tail-sub-Gaussian real random variable $X$ and every $\lambda > 0$,
+\begin{equation}
+\label{eq:bang-bang}
+\E\bigl[e^{\lambda X}\bigr] \;\le\; \E\bigl[e^{\lambda X^\star}\bigr],
+\end{equation}
+with equality if and only if $X \stackrel{d}{=} X^\star$.
+\end{lemma}
+
+\begin{proof}
+Fix $\lambda > 0$ and define the Lagrange multiplier $\mu := \frac{\sinh(\lambda r_\star)}{r_\star}$. Since $\frac{\sinh(u)}{u} = \sum_{k=0}^\infty \frac{u^{2k}}{(2k+1)!}$ is strictly increasing on $(0, \infty)$ with limit $1$ at $0$, we have $\mu > \lambda$. Define $\phi_\mu(x) := e^{\lambda x} - \mu x$ on $\R$, and set $h_\lambda(t) := \max\{\phi_\mu(t),\, \phi_\mu(-t)\}$ for $t \ge 0$. Observe:
+\begin{enumerate}
+\item For all $t > 0$, $\phi_\mu(t) - \phi_\mu(-t) = 2\sinh(\lambda t) - 2\mu t = 2 t\bigl(\frac{\sinh(\lambda t)}{t} - \frac{\sinh(\lambda r_\star)}{r_\star}\bigr)$, which is strictly negative on $(0, r_\star)$ and strictly positive on $(r_\star, \infty)$. Hence $h_\lambda(t) = \phi_\mu(-t)$ on $[0, r_\star]$ and $h_\lambda(t) = \phi_\mu(t)$ on $[r_\star, \infty)$.
+\item On $[0, r_\star]$, $\frac{\dd}{\dd t}\phi_\mu(-t) = -\lambda e^{-\lambda t} + \mu \ge -\lambda + \mu > 0$.
+\item On $[r_\star, \infty)$, $\frac{\dd}{\dd t}\phi_\mu(t) = \lambda e^{\lambda t} - \mu \ge \lambda e^{\lambda r_\star} - \frac{\sinh(\lambda r_\star)}{r_\star} > 0$, because $u e^u > \sinh u$ for all $u > 0$ (indeed, $\frac{\dd}{\dd u}(u e^u - \sinh u) = u e^u + e^u - \cosh u = u e^u + \sinh u > 0$ on $(0, \infty)$ and the value at $u = 0$ is $0$).
+\end{enumerate}
+Therefore $h_\lambda : [0, \infty) \to \R$ is continuous, piecewise $C^1$, and strictly increasing on $[0, \infty)$ with $h'_\lambda(t) > 0$ everywhere on $(0, \infty)\setminus\{r_\star\}$, and by definition of $X^\star$ we have $\phi_\mu(X^\star) = h_\lambda(|X^\star|)$ almost surely. Because $|X| \st |X_{\mathrm{sym}}| \stackrel{d}{=} |X^\star|$ and $\E[X] = \E[X^\star] = 0$,
+\[
+\E\bigl[e^{\lambda X}\bigr] \;=\; \E\bigl[\phi_\mu(X)\bigr] \;\le\; \E\bigl[h_\lambda(|X|)\bigr] \;\le\; \E\bigl[h_\lambda(|X^\star|)\bigr] \;=\; \E\bigl[\phi_\mu(X^\star)\bigr] \;=\; \E\bigl[e^{\lambda X^\star}\bigr].
+\]
+For uniqueness, suppose equality holds for some $\lambda > 0$. Then both intermediate inequalities must be equalities. First, by integration by parts,
+\[
+0 \;=\; \E\bigl[h_\lambda(|X^\star|) - h_\lambda(|X|)\bigr]
+\;=\; \int_0^\infty \bigl(\PP(|X^\star| > t) - \PP(|X| > t)\bigr)\,h'_\lambda(t)\,\dd t.
+\]
+Since the integrand is nonnegative and $h'_\lambda(t) > 0$ for all $t \in (0, \infty)\setminus\{r_\star\}$, right-continuity of survival functions forces $\PP(|X| > t) = \PP(|X^\star| > t) = s_G(t)$ for all $t \ge 0$, so $|X| \stackrel{d}{=} |X^\star|$ (and in particular $\PP(|X| = r_\star) = 0$ because $|X^\star|$ is continuous). Second, $\E[h_\lambda(|X|) - \phi_\mu(X)] = 0$ with $h_\lambda(|x|) \ge \phi_\mu(x)$ forces $\phi_\mu(X) = h_\lambda(|X|)$ a.s. Since $\phi_\mu(t) < \phi_\mu(-t)$ on $(0, r_\star)$ and $\phi_\mu(t) > \phi_\mu(-t)$ on $(r_\star, \infty)$, this forces $X = -|X|$ a.s.\ on $\{|X| < r_\star\}$ and $X = +|X|$ a.s.\ on $\{|X| > r_\star\}$, whence $X \stackrel{d}{=} X^\star$.
+\end{proof}
+
+\noindent\textbf{Global Certification of $(\siggen)^2$ over $\lambda \in (0, \infty)$ (Certificate~\texttt{C03}).}
+Let $M(\lambda) := \E[e^{\lambda X^\star}]$ and $S(\lambda) := \frac{2}{\lambda^2}\ln M(\lambda)$. For any interval $[a, b] \subset [t_0, \infty)$ and $s \in \R$, repeated integration by parts evaluates the moment integrals $I_k(a, b, s) := \int_a^b t^k e^{-t^2/2 + st}\,\dd t$ ($k = 0, 1, 2, 3$) in closed form:
+\begin{align*}
+I_0(a, b, s) &\;=\; \sqrt{2\pi}\,e^{s^2/2}\bigl(\Phi(b - s) - \Phi(a - s)\bigr), \\
+I_1(a, b, s) &\;=\; \bigl[-e^{-t^2/2 + st}\bigr]_a^b + s I_0(a, b, s), \\
+I_2(a, b, s) &\;=\; \bigl[-t e^{-t^2/2 + st}\bigr]_a^b + I_0(a, b, s) + s I_1(a, b, s), \\
+I_3(a, b, s) &\;=\; \bigl[-t^2 e^{-t^2/2 + st}\bigr]_a^b + 2 I_1(a, b, s) + s I_2(a, b, s).
+\end{align*}
+Then $M(\lambda) = 2 I_1(t_0, r_\star, -\lambda) + 2 I_1(r_\star, \infty, \lambda)$ and $M''(\lambda) = 2 I_3(t_0, r_\star, -\lambda) + 2 I_3(r_\star, \infty, \lambda)$. We certify $S(\lambda) < S_{\mathrm{ub}} := \frac{3523094}{10^6}$ on the entire half-line $(0, \infty)$ in three exhaustive regions:
+\begin{enumerate}
+\item \emph{Small $\lambda \in (0, \lambda_{\min}]$ with $\lambda_{\min} = \frac{1}{100}$:} Using $e^{\lambda x} \le 1 + \lambda x + \frac{\lambda^2}{2}x^2 + \frac{\lambda^3}{6}|x|^3 e^{\lambda|x|}$, $\E[X^\star] = 0$, $\E[(X^\star)^2] = 2 + 2\ln 2$, and Cauchy--Schwarz,
+\[
+\E\bigl[|X_{\mathrm{sym}}|^3 e^{\lambda_{\min}|X_{\mathrm{sym}}|}\bigr]
+\;\le\; \Bigl(\E[X_{\mathrm{sym}}^6]\,\E\bigl[e^{2\lambda_{\min}|X_{\mathrm{sym}}|}\bigr]\Bigr)^{1/2}
+\;=\; M_{3,\mathrm{ub}},
+\]
+where $\E[X_{\mathrm{sym}}^6] = 48\,e_3(\ln 2)$ and $\E[e^{2\lambda_{\min}|X_{\mathrm{sym}}|}] \le 2 e^{4(1+\ln 2)\lambda_{\min}^2}$ by Theorem~\ref{thm:tail-mgf}(a). Combined with $\ln(1+u) \le u$, this gives $S(\lambda) \le 2 + 2\ln 2 + \frac{\lambda_{\min}}{3} M_{3,\mathrm{ub}} < 3.45 < S_{\mathrm{ub}}$.
+\item \emph{Large $\lambda \in [\lambda_{\max}, \infty)$ with $\lambda_{\max} = 4$:} Since $M(\lambda) \le \E[e^{\lambda|X_{\mathrm{sym}}|}] \le 2\E[\cosh(\lambda X_{\mathrm{sym}})] \le 2 e^{(1+\ln 2)\lambda^2}$,
+\[
+S(\lambda) \;\le\; 2 + 2\ln 2 + \frac{2\ln 2}{\lambda^2} \;\le\; 2 + 2\ln 2 + \frac{\ln 2}{8} \;<\; 3.473 \;<\; S_{\mathrm{ub}}.
+\]
+\item \emph{Compact region $[1/100, 4]$:} Set $g(\lambda) := \ln M(\lambda) - \frac{S_{\mathrm{ub}}}{2}\lambda^2$, so $S(\lambda) < S_{\mathrm{ub}} \iff g(\lambda) < 0$. On any subinterval $[a, b] \subset [1/100, 4]$, $M$ is strictly increasing ($M'(0) = 0$, $M'' > 0$), so
+\[
+g''(\lambda) \;=\; \frac{M''(\lambda)}{M(\lambda)} - \left(\frac{M'(\lambda)}{M(\lambda)}\right)^2 - S_{\mathrm{ub}}
+\;\le\; \frac{2 I_3(t_0, r_\star, -a) + 2 I_3(r_\star, \infty, b)}{M(a)} - S_{\mathrm{ub}} \;=:\; K_{a,b}.
+\]
+Because $\lambda \mapsto g(\lambda) - \frac{\max(0, K_{a,b})}{2}(\lambda - a)(\lambda - b)$ is convex on $[a, b]$ and $-(\lambda - a)(\lambda - b) \le \frac{(b-a)^2}{4}$ (Lean~\texttt{quadratic\_secant\_arch}), we have $\max_{[a,b]} g \le \max\{g(a), g(b)\} + \frac{\max(0, K_{a,b})}{8}(b-a)^2$. Adaptive bisection certifies $\max_{[a,b]} g < 0$ across $[1/100, 4]$ in just $47$ leaves (Certificate~\texttt{C03}), while evaluating $S$ at $\lambda_0 = 26723347/10^8$ certifies $(\siggen)^2 > 3.52309309$.
+\end{enumerate}
+Finally, for part~(c), if $X \in \R^d$ is $1$-tail-sub-Gaussian, then every one-dimensional projection $\langle v, X\rangle$ ($v \in S^{d-1}$) is centered $1$-tail-sub-Gaussian, so $X / \siggen$ is $1$-MGF-sub-Gaussian (and $X/\sigsym$ if $X$ is symmetric). Applying Theorem~\ref{thm:vanhandel}(b) yields $c_{\mathrm{tail}}^{\mathrm{sym},\infty} \le \sigsym\CDF < 39.64$ and $c_{\mathrm{tail}}^\infty \le \siggen\CDF < 40.43$. \qed
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:tail-mgf}(d)}{Theorem 1.3(d)}: Exact \texorpdfstring{$1$D}{1D} Symmetric Tail Constant}
+
+Let $X$ be any symmetric $1$-tail-sub-Gaussian real random variable. For every convex $f : \R \to \R$, symmetry gives $\E[f(X)] = \E[\tilde{f}(|X|)]$ where $\tilde{f}(u) := \frac{1}{2}(f(u) + f(-u))$ is convex and nondecreasing on $[0, \infty)$. Since $|X| \st |X_{\mathrm{sym}}|$, we have $\E[f(X)] \le \E[f(X_{\mathrm{sym}})]$, so $X \cx X_{\mathrm{sym}}$ universally. Hence $c_{\mathrm{tail}}^{\mathrm{sym}}(1) = \inf\{c > 0 : X_{\mathrm{sym}} \cx c G\}$.
+
+Testing $f(x) = |x|$ gives the lower bound $c_{\mathrm{tail}}^{\mathrm{sym}}(1) \ge c_\star := \E[|X_{\mathrm{sym}}|]/\E[|G|] = \sqrt{\pi/2}\bigl(t_0 + 2\sqrt{2\pi}(1 - \Phi(t_0))\bigr) = \sqrt{\pi\ln 2} + 2\pi(1 - \Phi(\sqrt{2\ln 2})) = 2.22660546\dots$ (enclosed in Certificate~\texttt{C02}). To prove $X_{\mathrm{sym}} \cx c_\star G$, by Strassen's theorem for symmetric laws on $\R$ it suffices to verify
+\[
+D(u) \;:=\; \E\bigl[(c_\star|G| - u)_+\bigr] - \E\bigl[(|X_{\mathrm{sym}}| - u)_+\bigr]
+\;=\; \int_u^\infty \Bigl(2\bigl(1 - \Phi(t/c_\star)\bigr) - s_G(t)\Bigr)\,\dd t \;\ge\; 0
+\qquad \forall\,u \ge 0.
+\]
+Clearly $D(0) = c_\star \E[|G|] - \E[|X_{\mathrm{sym}}|] = 0$ and $\lim_{u \to \infty} D(u) = 0$. On $(0, t_0]$, $s_G(u) = 1 > 2(1 - \Phi(u/c_\star))$, so $D'(u) = s_G(u) - 2(1 - \Phi(u/c_\star)) > 0$. On $[t_0, \infty)$, write $D'(u) = 2 e^{-u^2/2}(1 - h(u))$ where $h(u) := e^{u^2/2}(1 - \Phi(u/c_\star))$. Using the standard Mills lower bound $1 - \Phi(z) > \frac{z}{z^2+1}\phi(z)$ ($z > 0$) with $z = u/c_\star$,
+\[
+h'(u) \;=\; e^{u^2/2}\Bigl(u\bigl(1 - \Phi(u/c_\star)\bigr) - \frac{1}{c_\star}\phi(u/c_\star)\Bigr)
+\;>\; \frac{e^{u^2/2}\phi(u/c_\star)}{c_\star}\left(\frac{c_\star^2 u^2}{u^2 + c_\star^2} - 1\right).
+\]
+Since $u \mapsto \frac{c_\star^2 u^2}{u^2 + c_\star^2}$ is increasing on $[t_0, \infty)$ and at $u = t_0$ takes the value $\frac{c_\star^2 t_0^2}{t_0^2 + c_\star^2} > 1.08 > 1$ (verified in Certificate~\texttt{C02} and Lean~\texttt{headline\_\allowbreak mills\_\allowbreak single\_\allowbreak crossing\_\allowbreak gt\_\allowbreak one}), we have $h'(u) > 0$ on $[t_0, \infty)$. Because $h(t_0) = 2(1 - \Phi(t_0/c_\star)) < 1$ and $\lim_{u \to \infty} h(u) = +\infty$, $D'(u)$ changes sign exactly once on $(0, \infty)$, from positive to negative. Combining this with $D(0) = \lim_{u \to \infty} D(u) = 0$ proves $D(u) > 0$ for all $u > 0$, establishing $X_{\mathrm{sym}} \cx c_\star G$ and~\eqref{eq:ctail-sym-1d}. Strict non-factorization $c_{\mathrm{tail}}^{\mathrm{sym}}(1) < \sigsym\sqrt{\pi/2} < c_0$ is verified in \texttt{C02} and Lean~\texttt{headline\_\allowbreak c\_\allowbreak tail\_\allowbreak sym\_\allowbreak 1d\_\allowbreak strict\_\allowbreak nonfactor}. \qed
+
+% ====================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:separation}}{Theorem 1.4}: Strict Multidimensional Separation}
+\label{sec:separation}
+% ====================================================================
+
+We first record the elementary monotonicity of all convex-order constants in the dimension $d$.
+
+\begin{lemma}[Dimensional Monotonicity]
+\label{lem:monotone}
+For every integer $d \ge 1$, $c_{\mathrm{mgf}}(d) \le c_{\mathrm{mgf}}(d+1)$ and $c_{\mathrm{mgf}}^{\mathrm{sym}}(d) \le c_{\mathrm{mgf}}^{\mathrm{sym}}(d+1)$ (and likewise $c_{\mathrm{tail}}(d) \le c_{\mathrm{tail}}(d+1)$ and $c_{\mathrm{tail}}^{\mathrm{sym}}(d) \le c_{\mathrm{tail}}^{\mathrm{sym}}(d+1)$).
+\end{lemma}
+
+\begin{proof}
+Let $\iota : \R^d \hookrightarrow \R^{d+1}$, $\iota(x) := (x, 0)$, and $\pi : \R^{d+1} \to \R^d$, $\pi(x, x_{d+1}) := x$. If $X$ is $1$-MGF-sub-Gaussian in $\R^d$, then for any $v = (v', v_{d+1}) \in \R^{d+1}$ we have $\|v'\|_2 \le \|v\|_2$, so $\E[e^{\langle v, \iota(X)\rangle}] = \E[e^{\langle v', X\rangle}] \le e^{\|v'\|_2^2/2} \le e^{\|v\|_2^2/2}$; hence $\iota(X)$ is $1$-MGF-sub-Gaussian in $\R^{d+1}$ (and similarly for $1$-tail-sub-Gaussianity and central symmetry). If $\iota(X) \cx c G_{d+1}$ with $G_{d+1} \sim \mathcal{N}(0, I_{d+1})$, then for every convex $f : \R^d \to \R$ the composition $f \circ \pi$ is convex on $\R^{d+1}$, giving $\E[f(X)] = \E[(f \circ \pi)(\iota(X))] \le \E[(f \circ \pi)(c G_{d+1})] = \E[f(c G_d)]$. Taking the infimum over $c$ yields $c_{\mathrm{mgf}}(d) \le c_{\mathrm{mgf}}(d+1)$.
+\end{proof}
+
+\subsection{Dimension \texorpdfstring{$d = 2$}{d = 2}: Regular Equilateral Triangle and Newton Identities}
+
+Let $v_k := (\cos(2\pi k/3), \sin(2\pi k/3)) \in S^1$ ($k = 0, 1, 2$), and let $X = R v_I$ with $I \sim \mathrm{Unif}\{0, 1, 2\}$ and $R > 0$.
+
+\begin{lemma}[Newton-Identities Maximization of Triangle Power Sums]
+\label{lem:tri-newton}
+For every angle $\phi \in \R$, every integer $m \ge 0$, and $z_k(\phi) := \cos(\phi - 2\pi k/3)$ ($k = 0, 1, 2$), the power sum $p_m(\phi) := \sum_{k=0}^2 z_k(\phi)^m$ is maximized at $\phi = 0$:
+\begin{equation}
+\label{eq:tri-pm-max}
+p_m(\phi) \;\le\; p_m(0) \;=\; 1 + 2\Bigl(-\frac{1}{2}\Bigr)^m \qquad \text{for all } \phi \in \R,\ m \ge 0.
+\end{equation}
+Consequently, for all $a \in S^1$ and all $t \ge 0$,
+\begin{equation}
+\label{eq:tri-mgf-red}
+\E\bigl[e^{t R \langle a, v_I\rangle}\bigr] \;\le\; \Phi_3(t; R) \;:=\; \frac{1}{3}\,e^{t R} + \frac{2}{3}\,e^{-t R / 2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The elementary symmetric polynomials of $(z_0(\phi), z_1(\phi), z_2(\phi))$ satisfy the classical trigonometric identities $e_1 = z_0 + z_1 + z_2 = 0$, $e_2 = z_0 z_1 + z_1 z_2 + z_2 z_0 = -\frac{3}{4}$, and $e_3 = z_0 z_1 z_2 = \frac{1}{4}\cos(3\phi) \in [-\frac{1}{4}, \frac{1}{4}]$. Hence $p_0 = 3$, $p_1 = 0$, $p_2 = \frac{3}{2}$, and Newton's identities give the linear recurrence
+\[
+p_{m+3}(\phi) \;=\; \frac{3}{4}\,p_{m+1}(\phi) + \frac{\cos(3\phi)}{4}\,p_m(\phi) \qquad (m \ge 0).
+\]
+Clearing denominators via $P_m(c) := 4^m p_m(\phi)$ with $c = \cos(3\phi) \in [-1, 1]$ yields $P_0 = 3$, $P_1 = 0$, $P_2 = 24$, and $P_{m+3}(c) = 12 P_{m+1}(c) + 16 c P_m(c)$ (Lean~\texttt{triNewtonPoly\_\allowbreak recurrence}). By induction on $m$, every $P_m(c)$ is a polynomial in $c$ with \emph{nonnegative} coefficients. Since $|c| \le 1$, each monomial satisfies $c^j \le 1$, so $P_m(c) \le P_m(1)$ for all $c \in [-1, 1]$ (Lean~\texttt{triNewtonPoly\_\allowbreak max\_\allowbreak at\_\allowbreak one}), proving~\eqref{eq:tri-pm-max}. Multiplying by $\frac{(tR)^m}{3\cdot m!} \ge 0$ and summing over $m \ge 0$ yields~\eqref{eq:tri-mgf-red}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:separation}(a)]
+Put $R_3 := 135955/100000$. By Lemma~\ref{lem:tri-newton} and symmetry $t \mapsto -t$ (since $-a \in S^1$), $X = R_3 v_I$ is $1$-MGF-sub-Gaussian if and only if $\Phi_3(t; R_3) \le e^{t^2/2}$ for all $t \ge 0$. We certify this globally over $[0, \infty)$ in Certificate~\texttt{C04}:
+\begin{itemize}
+\item On $(0, t_a]$ with $t_a = 1/10$: using $e^{t^2/2} \ge 1 + t^2/2$, $e^{t R_3} \le 1 + t R_3 + \frac{(t R_3)^2}{2} + \frac{(t R_3)^3}{6}e^{t_a R_3}$, and the alternating bound $e^{-t R_3/2} \le 1 - \frac{t R_3}{2} + \frac{(t R_3)^2}{8}$, we get $(e^{t^2/2} - \Phi_3(t; R_3))/t^2 \ge (\frac{1}{2} - \frac{R_3^2}{4}) - \frac{t_a R_3^3}{18}e^{t_a R_3} > 0.0218 > 0$.
+\item On $[2 R_3, \infty)$: $t^2/2 \ge t R_3$ gives $\Phi_3(t; R_3) \le \frac{1}{3}e^{t R_3} + \frac{2}{3} \le e^{t R_3} \le e^{t^2/2}$.
+\item On $[1/10, 2 R_3]$: adaptive $35$-digit interval subdivision verifies $e^{t^2/2} - \Phi_3(t; R_3) > 0$ across $15{,}434$ leaves.
+\end{itemize}
+Now test the convex function $f(x) := \max_{k=0,1,2} \langle v_k, x\rangle$. For $X = R_3 v_I$, $f(X) = R_3$ almost surely. For $G \sim \mathcal{N}(0, I_2)$ in polar coordinates $G = (R_G \cos\theta, R_G \sin\theta)$ with independent $R_G \sim \mathrm{Rayleigh}(1)$ ($\E[R_G] = \sqrt{\pi/2}$) and $\theta \sim \mathrm{Unif}[-\pi, \pi)$, $3$-fold symmetry gives
+\[
+\E[f(G)] \;=\; \E[R_G]\cdot \frac{3}{2\pi}\int_{-\pi/3}^{\pi/3} \cos\theta\,\dd\theta \;=\; \sqrt{\frac{\pi}{2}}\cdot\frac{3\sqrt{3}}{2\pi} \;=\; \sqrt{\frac{27}{8\pi}}.
+\]
+Therefore $c_{\mathrm{mgf}}(d) \ge c_{\mathrm{mgf}}(2) \ge \E[f(X)]/\E[f(G)] = R_3\sqrt{8\pi/27} > 1.311696 > \sqrt{\pi/2}$ for all $d \ge 2$ by Lemma~\ref{lem:monotone} (certified in \texttt{C04} and Lean~\texttt{headline\_\allowbreak d2\_\allowbreak triangle\_\allowbreak gt\_\allowbreak sqrt\_\allowbreak pi\_\allowbreak 2}).
+\end{proof}
+
+\subsection{Dimensions \texorpdfstring{$d = 3$ and $d = 4$}{d = 3 and d = 4}: Symmetric Cross-Polytopes}
+
+For any $d \ge 1$ and $R > 0$, let $X = \varepsilon R e_I$ with independent $\varepsilon \sim \mathrm{Unif}\{\pm 1\}$ and $I \sim \mathrm{Unif}\{1, \dots, d\}$. For every unit vector $a = (a_1, \dots, a_d) \in S^{d-1}$ and every $t \in \R$, expanding $\cosh$ and applying $\sum_{i=1}^d (a_i^2)^k \le (\sum_{i=1}^d a_i^2)^k = 1$ for all $k \ge 1$ (formalized in Lean~\texttt{listPowSum\_le\_pow\_listSum}) gives
+\begin{equation}
+\label{eq:cross-mgf-red}
+\E\bigl[e^{t \langle a, X\rangle}\bigr] \;=\; \frac{1}{d}\sum_{i=1}^d \sum_{k=0}^\infty \frac{(t R)^{2k}}{(2k)!}(a_i^2)^k
+\;\le\; 1 + \frac{1}{d}\sum_{k=1}^\infty \frac{(t R)^{2k}}{(2k)!}
+\;=\; \frac{d - 1}{d} + \frac{1}{d}\cosh(t R).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:separation}(b)--(c)]
+\textbf{Part (b) ($d = 3$, $R = \sqrt{3}$, completely computer-free):} By~\eqref{eq:cross-mgf-red}, $X = \varepsilon\sqrt{3}\,e_I$ is $1$-MGF-sub-Gaussian once $\frac{2}{3} + \frac{1}{3}\cosh(\sqrt{3}\,t) \le e^{t^2/2}$ for all $t \in \R$. Comparing coefficients of $t^{2k}$ reduces this to $\frac{3^{k-1}}{(2k)!} \le \frac{1}{2^k k!}$, i.e.\ $2^k k!\,3^{k-1} \le (2k)!$ for all $k \ge 1$, which holds with exact equality at $k = 1, 2$ and strictly for all $k \ge 3$ by elementary induction: passing from $k$ to $k+1$ multiplies the left-hand side by $6(k+1)$ and the right-hand side by $(2k+2)(2k+1) \ge 6(k+1)$ for all $k \ge 1$ (formalized in Lean~\texttt{octahedron\_\allowbreak taylor\_\allowbreak domination}).
+
+We next evaluate $\E[\|G\|_{\infty, 3}]$ in exact closed form. By symmetry of $(|G_1|, |G_2|, |G_3|)$,
+\[
+\E\bigl[\|G\|_{\infty, 3}\bigr]
+\;=\; 3\sqrt{\frac{2}{\pi}}\int_0^\infty u\,e^{-u^2/2}\,\mathrm{erf}\!\left(\frac{u}{\sqrt{2}}\right)^{\!2}\,\dd u.
+\]
+Integrating by parts with $u e^{-u^2/2}\,\dd u = -\dd(e^{-u^2/2})$ (both boundary terms vanish) and using $\frac{\dd}{\dd u}\mathrm{erf}(u/\sqrt{2}) = \sqrt{2/\pi}\,e^{-u^2/2}$ yields
+\[
+\E\bigl[\|G\|_{\infty, 3}\bigr]
+\;=\; 3\sqrt{\frac{2}{\pi}}\cdot 2\sqrt{\frac{2}{\pi}}\int_0^\infty e^{-u^2}\,\mathrm{erf}\!\left(\frac{u}{\sqrt{2}}\right)\dd u
+\;=\; \frac{12}{\pi}\,J\!\left(\frac{1}{\sqrt{2}}\right),
+\]
+where $J(a) := \int_0^\infty e^{-u^2}\mathrm{erf}(a u)\,\dd u$. Since $J(0) = 0$ and differentiating under the integral sign gives $J'(a) = \frac{2}{\sqrt{\pi}}\int_0^\infty u e^{-(1+a^2)u^2}\,\dd u = \frac{1}{\sqrt{\pi}(1+a^2)}$, we have $J(a) = \frac{1}{\sqrt{\pi}}\arctan(a)$, and hence
+\[
+\E\bigl[\|G\|_{\infty, 3}\bigr] \;=\; \frac{12}{\pi^{3/2}}\,\arctan\!\left(\frac{1}{\sqrt{2}}\right) \;=\; 1.326386755\dots
+\]
+Testing $f(x) = \|x\|_\infty$ ($\E[\|X\|_\infty] = \sqrt{3}$) and applying Lemma~\ref{lem:monotone} proves
+\[
+c_{\mathrm{mgf}}^{\mathrm{sym}}(d) \;\ge\; c_{\mathrm{mgf}}^{\mathrm{sym}}(3)
+\;\ge\; \frac{\sqrt{3}\,\pi^{3/2}}{12\arctan(1/\sqrt{2})} \;=\; 1.305841\dots \;>\; \sqrt{\frac{\pi}{2}} \qquad (\forall\,d \ge 3).
+\]
+For a completely computer-free hand check, the alternating Leibniz series for $\arctan(1/\sqrt{2})$ yields $\arctan(1/\sqrt{2}) < \frac{1}{\sqrt{2}}\bigl(1 - \frac{1}{6} + \frac{1}{20}\bigr) = \frac{53}{60\sqrt{2}}$, so
+\[
+\frac{\sqrt{3}\,\pi^{3/2}}{12\arctan(1/\sqrt{2})} \;>\; \frac{5\sqrt{6}\,\pi^{3/2}}{53} \;>\; \sqrt{\frac{\pi}{2}}
+\;\Longleftrightarrow\; 300\pi^2 \;>\; 53^2 \;=\; 2809,
+\]
+which is immediate from $\pi > 3.14$ since $300 \times 3.14^2 = 2957.88 > 2809$ (Lean~\texttt{headline\_\allowbreak d3\_\allowbreak pen\_\allowbreak and\_\allowbreak paper\_\allowbreak arctan\_\allowbreak gt\_\allowbreak sqrt\_\allowbreak pi\_\allowbreak 2}).
+
+\textbf{Part (c) ($d = 4$, $R_4 = 194555/100000$):} By~\eqref{eq:cross-mgf-red}, admissibility reduces to $\frac{3}{4} + \frac{1}{4}\cosh(t R_4) \le e^{t^2/2}$ for all $t \ge 0$, certified globally in Certificate~\texttt{C05}: on $(0, 1/5]$ via $\cosh(u) \le 1 + \frac{u^2}{2} + \frac{u^4}{24}\cosh(R_4/5)$ (margin $> 0.026 > 0$); on $[2 R_4, \infty)$ trivially via $\cosh(t R_4) \le e^{t R_4} \le e^{t^2/2}$; and on $[1/5, 2 R_4]$ via $8{,}572$ interval leaves. (We note in passing that the smaller algebraic radius $R_4^{\mathrm{alg}} = 12^{1/4} \approx 1.8612$ also satisfies term-by-term Taylor domination $2^k k!\,12^{k/2}/4 \le (2k)!$ for all $k \ge 1$ and already exceeds $\sqrt{\pi/2}$ via $12^{1/4}/\E[\|G\|_{\infty,4}] \approx 1.2707$.)
+
+\textbf{Rigorous Gaussian upper enclosure in $d = 4$:} Testing $f(x) = \|x\|_\infty$ gives $\E[\|X\|_\infty] = R_4$, while $\E[\|G\|_{\infty, d}] = \int_0^\infty f_d(u)\,\dd u$ where $f_d(u) := 1 - (2\Phi(u) - 1)^d$ is strictly decreasing on $[0, \infty)$. For any uniform mesh $u_k = k h$ ($k = 0, \dots, N-1$, $h = T/N$), monotonicity gives $\int_0^T f_d(u)\,\dd u \le h\sum_{k=0}^{N-1} f_d(u_k)$. On $[T, \infty)$, Bernoulli's inequality $1 - (1 - 2(1-\Phi(u)))^d \le 2d(1 - \Phi(u))$ (Lean~\texttt{bernoulli\_\allowbreak tail\_\allowbreak int}) and Mills' ratio $1 - \Phi(u) \le \frac{1}{u\sqrt{2\pi}}e^{-u^2/2}$ yield $\int_T^\infty f_d(u)\,\dd u \le \frac{2d}{T^2\sqrt{2\pi}}e^{-T^2/2}$. With $T = 6$, $N = 1500$, Certificate~\texttt{C05} cross-checks $\E[\|G\|_{\infty,3}] = 1.3263867\dots < 1.328387$ and certifies $\E[\|G\|_{\infty,4}] < 1.466729$, yielding $c_{\mathrm{mgf}}^{\mathrm{sym}}(d) \ge c_{\mathrm{mgf}}^{\mathrm{sym}}(4) > 1.326455 > \sqrt{\pi/2}$ for all $d \ge 4$ by Lemma~\ref{lem:monotone} (Lean~\texttt{headline\_\allowbreak d4\_\allowbreak cross\_\allowbreak polytope\_\allowbreak gt\_\allowbreak sqrt\_\allowbreak pi\_\allowbreak 2}).
+\end{proof}
+
+\begin{remark}[Asymptotic Behavior and Open Problems]
+Uncertified numerical evaluation of the maximal admissible radii $R_{\max}(d)$ and Gaussian maxima for $d \ge 2$ suggests that the symmetric cross-polytope ratio peaks at $d = 4$ ($\approx 1.3283$) and the regular $d$-simplex ratio peaks at $d = 3$ ($\approx 1.3227$), while both families converge to $1$ as $d \to \infty$ (since $R_{\max}(d) \sim \sqrt{2\ln(2d)} \sim \E[\|G\|_{\infty,d}]$). Three natural open questions remain: (i)~Can adaptive (non-log-averaged) stationary chaining push the universal upper bound $c_{\mathrm{mgf}}^\infty \le 21.5366$ below $15$ or $10$? (ii)~What is the true asymptotic behavior of $c_{\mathrm{mgf}}(d)$ as $d \to \infty$ (in particular, is $c_{\mathrm{mgf}}^\infty$ achieved at a finite dimension, or can non-$1$-homogeneous convex functions push $c_{\mathrm{mgf}}^\infty$ above $1.33$)? (iii)~Does $c_{\mathrm{tail}}(d)$ strictly exceed Davis--Power's one-dimensional constant $c_0 \approx 2.30952$ in some dimension $d \ge 2$?
+\end{remark}
+
+% ====================================================================
+\section{Independent Machine Verification and Reproducibility}
+\label{sec:verify}
+% ====================================================================
+
+All computational and algebraic claims in this work are independently verified by three companion artifacts archived in the public MIT repository \url{https://github.com/lluiseriksson/subgaussian-convex-order-constants}:
+\begin{enumerate}
+\item \textbf{Zero-Float Interval Certifier (\texttt{verify\_\allowbreak zero\_\allowbreak float.py}):} Enforces \texttt{AST\_AUDIT=(0,0,0)} (zero floating-point literals, zero \texttt{float()} casts, zero \texttt{math}/\texttt{numpy}/\texttt{scipy} imports) and computes $35$-digit outward-rounded \texttt{mpmath.iv} enclosures using our positive-term error-function series $\mathrm{erf}(z) = \frac{2}{\sqrt{\pi}}e^{-z^2}\sum_{k \ge 0}\frac{2^k z^{2k+1}}{(2k+1)!!}$ with explicit geometric tail remainder. It certifies \texttt{C01--C05} across all infinite domains $\lambda \in (0, \infty)$ and $t \in [0, \infty)$ (\texttt{CERT\_SHA256 = cc825b3477a3a5ea...}, \texttt{ALL\_CERTIFICATES\_PASS=TRUE}).
+\item \textbf{Adversarial Test Suite (\texttt{test\_\allowbreak adversarial.py}):} Passes $8/8$ tests under \texttt{pytest -v -W error}, independently cross-checking the closed-form moment identity $\E[X_{\mathrm{sym}}^{2k}] = 2^k k! e_k(\ln 2)$, direct \texttt{scipy.quad} integration of $M(\lambda)$, Newton-identities maximization across $360$ angles, $500$-direction random spherical stress tests in $\R^3$ and $\R^4$, Lov\'asz--Stein covering on Cayley metrics, and negative mutation controls confirming that $R_3 = 1.36$ and $R_4 = 1.95$ violate $1$-MGF-sub-Gaussianity.
+\item \textbf{Standalone Lean~4.36.0 Formalization (\texttt{\small SubgaussianConvexOrder.lean}):} Compiles $45/45$ theorems cleanly under \texttt{\small lean -DwarningAsError=true} with zero external imports, zero \texttt{sorryAx}, and zero \texttt{Lean.ofReduceBool}. Specifically, Lean formally verifies the universal inductive algebraic engines (\texttt{\small pow2\_\allowbreak mul\_\allowbreak fact\_\allowbreak sq\_\allowbreak le\_\allowbreak fact\_\allowbreak two}, \texttt{\small octahedron\_\allowbreak taylor\_\allowbreak domination}, \texttt{\small listPowSum\_\allowbreak le\_\allowbreak pow\_\allowbreak listSum}, \texttt{\small triNewtonPoly\_\allowbreak recurrence}, \texttt{\small triNewtonPoly\_\allowbreak max\_\allowbreak at\_\allowbreak one}, \texttt{\small fernique\_\allowbreak theta\_\allowbreak opt\_\allowbreak alg}, \texttt{\small quadratic\_\allowbreak secant\_\allowbreak arch}, \texttt{\small sub\_\allowbreak sq\_\allowbreak le\_\allowbreak sq\_\allowbreak sub}, \texttt{\small bernoulli\_\allowbreak tail\_\allowbreak int}) and all pure-\texttt{decide} rational headline inequalities (including the computer-free $3$D separation $300\pi^2 > 53^2$ and $1$D symmetric non-factorization); the analytic probability steps (Birkhoff lifting, Slepian, Borell--TIS, and monotone convergence) are proved completely in Sections~\ref{sec:stationary}--\ref{sec:separation}.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Borell1975TIS}
+C.~Borell,
+\emph{The Brunn--Minkowski inequality in Gauss space},
+Invent.\ Math.\ \textbf{30} (1975), 207--216.
+
+\bibitem{DavisPower2026}
+D.~Davis and S.~Power,
+\emph{The sharp one-dimensional convex sub-Gaussian comparison constant},
+Preprint \texttt{arXiv:2604.03170} (Apr.\ 2026).
+
+\bibitem{Fernique1975}
+X.~Fernique,
+\emph{R\'egularit\'e des trajectoires des fonctions al\'eatoires gaussiennes},
+\'Ecole d'\'Et\'e de Probabilit\'es de Saint-Flour IV--1974, Lecture Notes in Math.\ \textbf{480}, Springer (1975), 1--96.
+
+\bibitem{HST2026}
+D.~M.~Hua, A.~Song, and S.~Tudose,
+\emph{On Talagrand's convexity conjecture},
+Preprint \texttt{arXiv:2605.10908} (May 2026).
+
+\bibitem{Liu2025}
+J.~Liu,
+\emph{Simple and sharp generalization bounds via lifting},
+Preprint \texttt{arXiv:2508.18682} (Aug.\ 2025).
+
+\bibitem{OptProblems}
+T.~Tao et al.,
+\emph{Optimization Problems: Constant $C_{48}$},
+\url{https://github.com/teorth/optimizationproblems} (accessed Dec.\ 2026).
+
+\bibitem{SongTalagrand2026}
+A.~Song and M.~Talagrand,
+\emph{A very short proof of the subgaussian convex-order comparison theorem},
+Preprint \texttt{arXiv:2610.07876} (Oct.\ 2026).
+
+\bibitem{Strassen1965}
+V.~Strassen,
+\emph{The existence of probability measures with given marginals},
+Ann.\ Math.\ Statist.\ \textbf{36} (1965), 423--439.
+
+\bibitem{Talagrand1987}
+M.~Talagrand,
+\emph{Regularity of Gaussian processes},
+Acta Math.\ \textbf{159} (1987), 99--149.
+
+\bibitem{Talagrand2014}
+M.~Talagrand,
+\emph{Upper and Lower Bounds for Stochastic Processes: Modern Methods and Classical Problems},
+Ergebnisse der Mathematik und ihrer Grenzgebiete \textbf{60}, Springer (2014).
+
+\bibitem{vanHandel2025}
+R.~van Handel,
+\emph{On the subgaussian comparison theorem},
+Preprint \texttt{arXiv:2512.18588v2} (Dec.\ 2025 / Jul.\ 2026).
+
+\bibitem{Zhang2026}
+Y.~Zhang,
+\emph{Sharp one-dimensional sub-Gaussian comparison in convex order},
+Preprint \texttt{arXiv:2604.26819v2} (Jun.\ 2026).
+
+\end{thebibliography}
+
+\end{document}
